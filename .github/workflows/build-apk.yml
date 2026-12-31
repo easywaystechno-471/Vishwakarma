@@ -6,7 +6,8 @@ on:
     paths:
       - "index.html"
       - "version.json"
-      - "assets/vishwakarma-icon.png"
+      - "assets/**"
+      - "*.png"
       - ".github/workflows/build-apk.yml"
   workflow_dispatch:
 
@@ -28,6 +29,7 @@ jobs:
           java-version: "17"
 
       - name: Install Android SDK (command-line tools)
+        shell: bash
         run: |
           set -e
           ANDROID_HOME="$HOME/android-sdk"
@@ -41,6 +43,7 @@ jobs:
           echo "$ANDROID_HOME/platform-tools:$ANDROID_HOME/build-tools/34.0.0" >> "$GITHUB_PATH"
 
       - name: Generate version.json automatically
+        shell: bash
         run: |
           set -e
           mkdir -p app/src/main/assets
@@ -61,6 +64,7 @@ jobs:
           fi
 
       - name: Scaffold Android WebView project
+        shell: bash
         run: |
           set -e
           mkdir -p app/src/main/java/com/vishwakarma/vastuplan
@@ -194,14 +198,32 @@ jobs:
           EOF
 
       - name: Apply Vishwakarma launcher icon
+        shell: bash
         run: |
           set -e
-          ICON_SRC="assets/vishwakarma-icon.png"
-          if [ ! -f "$ICON_SRC" ]; then
-            echo "ERROR: $ICON_SRC not found."
+          ICON_SRC=""
+          for candidate in \
+            "assets/vishwakarma-icon.png" \
+            "vishwakarma-icon.png" \
+            "assets/1798708116394.png" \
+            "1798708116394.png"
+          do
+            if [ -f "$candidate" ]; then
+              ICON_SRC="$candidate"
+              break
+            fi
+          done
+
+          if [ -z "$ICON_SRC" ]; then
+            ICON_SRC=$(find . -maxdepth 3 -type f -iname "*.png" ! -path "./app/*" ! -path "./.git/*" | head -n 1 || true)
+          fi
+
+          if [ -z "$ICON_SRC" ]; then
+            echo "ERROR: No PNG icon found in repository."
             exit 1
           fi
 
+          echo "Using launcher icon: $ICON_SRC"
           rm -rf app/src/main/res/mipmap-anydpi-v26
 
           declare -A SIZES=(
@@ -231,6 +253,7 @@ jobs:
           done
 
       - name: Set up Gradle Wrapper & Build Debug APK
+        shell: bash
         run: |
           set -e
           gradle wrapper --gradle-version 8.7 --distribution-type all --no-daemon
