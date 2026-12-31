@@ -3,572 +3,608 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>विश्वकर्मा — Vastu & Structural Plan Engine (Testing)</title>
+  <title>विश्वकर्मा — Vastu &amp; Structural Plan Generator</title>
   <style>
     :root {
-      --bg: #f4f6f8;
+      --bg: #f1f5f9;
       --card: #ffffff;
-      --ink: #17202a;
-      --muted: #5d6d7e;
-      --accent: #0f5c4c;
-      --accent-soft: #e6f3ef;
-      --border: #d5dde3;
-      --warn: #b45309;
-      --ok: #15803d;
+      --ink: #0f172a;
+      --muted: #475569;
+      --brand: #0f5c4c;
+      --brand-2: #0284c7;
+      --gold: #eab308;
+      --border: #cbd5e1;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Devanagari", sans-serif;
       background: var(--bg);
       color: var(--ink);
-      padding: 14px;
+      padding-bottom: 78px;
     }
-    .app { max-width: 1120px; margin: 0 auto; display: grid; gap: 14px; }
     header {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px 18px;
+      background: linear-gradient(135deg, #0f5c4c, #0b3f35);
+      color: #fff;
+      padding: 16px 20px;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
     }
-    h1 { margin: 0; font-size: 20px; color: var(--accent); }
+    header h1 { margin: 0; font-size: 20px; }
+    header p { margin: 2px 0 0; font-size: 12px; opacity: 0.9; }
     .badge {
-      background: var(--accent-soft);
-      color: var(--accent);
-      padding: 4px 10px;
+      background: rgba(255,255,255,0.16);
+      padding: 5px 10px;
       border-radius: 999px;
       font-size: 12px;
-      font-weight: 700;
+      font-weight: 600;
     }
-    .grid-main { display: grid; grid-template-columns: 360px 1fr; gap: 14px; }
-    @media (max-width: 900px) { .grid-main { grid-template-columns: 1fr; } }
+    .container { max-width: 1120px; margin: 16px auto; padding: 0 14px; }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 8px rgba(15,23,42,0.04);
     }
-    .card h2 { margin: 0 0 10px; font-size: 15px; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
-    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
-    .field { margin-bottom: 10px; }
-    label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px; color: var(--ink); }
+    .grid-form {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+    }
+    label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
     input, select {
       width: 100%;
-      padding: 8px 10px;
+      padding: 9px 10px;
       border: 1px solid var(--border);
       border-radius: 8px;
-      font-size: 13px;
-      background: #fff;
-    }
-    .checks { display: flex; flex-wrap: wrap; gap: 8px; }
-    .chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      font-size: 12px;
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      padding: 5px 8px;
-      border-radius: 8px;
-      cursor: pointer;
-    }
-    .btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-    button {
-      border: 1px solid var(--border);
+      font-size: 14px;
       background: #fff;
       color: var(--ink);
-      padding: 8px 12px;
+    }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+    button {
+      border: none;
       border-radius: 8px;
-      font-size: 13px;
-      font-weight: 600;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-weight: 700;
       cursor: pointer;
     }
-    button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
-    .hidden { display: none !important; }
-    .floor-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
-    .floor-tabs button.active { background: var(--accent); color: #fff; border-color: var(--accent); }
-    .kpi-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 10px; }
-    @media (max-width: 640px) { .kpi-bar { grid-template-columns: repeat(2, 1fr); } }
-    .kpi { border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; background: #fafbfc; }
-    .kpi .k { font-size: 11px; color: var(--muted); }
-    .kpi .v { font-size: 15px; font-weight: 700; margin-top: 2px; }
-    canvas { width: 100%; height: auto; border: 1px solid var(--border); border-radius: 10px; background: #fff; }
-    .edit-bar { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; align-items: center; }
-    .notes { font-size: 12px; background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 10px; }
-    .notes ul { margin: 4px 0 0; padding-left: 18px; }
-    .disclaimer { font-size: 11px; color: var(--muted); margin-top: 10px; line-height: 1.45; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: var(--brand); color: #fff; }
+    .btn-accent { background: var(--brand-2); color: #fff; }
+    .btn-gold { background: var(--gold); color: #111827; }
+    .btn-light { background: #e2e8f0; color: #0f172a; }
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .metric {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .metric .k { font-size: 12px; color: var(--muted); }
+    .metric .v { font-size: 20px; font-weight: 800; margin-top: 3px; }
+    .canvas-box {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      background: #fff;
+      margin-bottom: 12px;
+    }
+    canvas { display: block; width: 100%; height: auto; }
+    .notes {
+      background: #f8fafc;
+      border-left: 4px solid var(--brand);
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      line-height: 1.55;
+    }
+    .disclaimer {
+      margin-top: 12px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    #autoUpdateBar {
+      display: none;
+      position: fixed;
+      bottom: 12px;
+      left: 12px;
+      right: 12px;
+      z-index: 9999;
+      background: #0f5c4c;
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 10px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+    }
     @media print {
-      header, .form-col, .floor-tabs, .edit-bar, .dl-bar, .no-print { display: none !important; }
+      header, .no-print, #autoUpdateBar { display: none !important; }
       body { background: #fff; padding: 0; }
-      .card { border: none; padding: 0; }
+      .card { border: none; box-shadow: none; padding: 0; }
     }
   </style>
 </head>
 <body>
-<div class="app">
   <header>
     <div>
-      <h1>विश्वकर्मा (Vishwakarma)</h1>
-      <div style="font-size:12px;color:var(--muted)">वास्तु + सिविल लोड ग्रिड • Auto-OTS (कोई सवाल नहीं) • Instant Preview</div>
+      <h1>विश्वकर्मा — Vastu &amp; Structural Plan Studio</h1>
+      <p>Free Testing Mode · Auto-OTS · Column-Grid · Drop/Dummy Beam · PDF Export</p>
     </div>
-    <span class="badge">FREE TESTING MODE • NO PAYMENT</span>
+    <div class="badge" id="statusBadge">Date: --/--/----</div>
   </header>
 
-  <div class="grid-main">
-    <section class="card form-col">
-      <h2>इनपुट फ़ॉर्म (कम से कम सवाल)</h2>
+  <main class="container">
+    <section class="card no-print">
       <form id="planForm">
-        <div class="row">
-          <div><label>चौड़ाई (ft)</label><input type="number" id="plotW" value="30" min="15" max="150" required /></div>
-          <div><label>लंबाई (ft)</label><input type="number" id="plotL" value="50" min="20" max="200" required /></div>
-        </div>
-        <div class="row">
+        <div class="grid-form">
           <div>
-            <label>रोड फेसिंग</label>
+            <label for="plotW">Plot Width (ft)</label>
+            <input id="plotW" type="number" min="15" max="120" value="25" required />
+          </div>
+          <div>
+            <label for="plotL">Plot Length (ft)</label>
+            <input id="plotL" type="number" min="20" max="200" value="50" required />
+          </div>
+          <div>
+            <label for="facing">Facing</label>
             <select id="facing">
-              <option value="N">उत्तर (North)</option>
-              <option value="E">पूर्व (East)</option>
-              <option value="S">दक्षिण (South)</option>
-              <option value="W">पश्चिम (West)</option>
+              <option value="N" selected>North (N)</option>
+              <option value="E">East (E)</option>
+              <option value="S">South (S)</option>
+              <option value="W">West (W)</option>
             </select>
           </div>
           <div>
-            <label>खुले साइड</label>
-            <select id="openSides">
-              <option value="1">1 Side Open</option>
-              <option value="2">2 Sides Open</option>
-              <option value="3">3 Sides Open</option>
-              <option value="4">4 Sides Open</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="field">
-          <label>मंज़िलें (Floors)</label>
-          <div class="checks">
-            <label class="chip"><input type="checkbox" class="fl-chk" value="ground" checked /> Ground</label>
-            <label class="chip"><input type="checkbox" class="fl-chk" value="first" checked /> 1st</label>
-            <label class="chip"><input type="checkbox" class="fl-chk" value="second" /> 2nd</label>
-            <label class="chip"><input type="checkbox" class="fl-chk" value="third" /> 3rd</label>
-          </div>
-        </div>
-
-        <div class="row">
-          <div>
-            <label>BHK / कॉन्फ़िगरेशन</label>
-            <select id="bhk">
-              <option value="2">2 BHK</option>
-              <option value="3" selected>3 BHK</option>
-              <option value="4">4 BHK</option>
+            <label for="floors">Floors</label>
+            <select id="floors">
+              <option value="2" selected>Ground + 1st Floor</option>
+              <option value="1">Ground Floor Only</option>
             </select>
           </div>
           <div>
-            <label>पार्किंग</label>
-            <select id="parking">
-              <option value="none">कोई नहीं</option>
-              <option value="bike">बाइक</option>
-              <option value="car" selected>कार</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="field">
-          <label>लेट-बाथ टाइप</label>
-          <select id="bathType">
-            <option value="attached_combined" selected>Attached Combined</option>
-            <option value="separate">Separate Toilet &amp; Bath</option>
-            <option value="mix">Mix (Attached + Common)</option>
-          </select>
-        </div>
-
-        <div id="attachedOptions" class="row">
-          <div>
-            <label>कितने रूम्स में Attached</label>
-            <select id="bathCount">
-              <option value="1">1</option>
-              <option value="2" selected>2</option>
-              <option value="3">3</option>
-              <option value="all">All Rooms</option>
+            <label for="kitchenType">Kitchen Type</label>
+            <select id="kitchenType">
+              <option value="OPEN" selected>OPEN Kitchen (SE)</option>
+              <option value="CLOSED">Closed Kitchen (SE)</option>
             </select>
           </div>
           <div>
-            <label>कहाँ Attached</label>
-            <select id="bathWhere">
-              <option value="last" selected>Last / Back Rooms</option>
-              <option value="front">Front Rooms</option>
-              <option value="master">Master / Selected</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="row">
-          <div>
-            <label>किचन स्टाइल</label>
-            <select id="kitchenStyle">
-              <option value="closed" selected>Closed Kitchen</option>
-              <option value="open">Open Kitchen</option>
+            <label for="frontBath">Front Bath</label>
+            <select id="frontBath">
+              <option value="NO" selected>नहीं (No)</option>
+              <option value="YES">हाँ (Yes)</option>
             </select>
           </div>
           <div>
-            <label>किचन साइज</label>
-            <select id="kitchenSize">
-              <option value="small">Small</option>
-              <option value="medium" selected>Medium</option>
-              <option value="large">Large</option>
-            </select>
+            <label for="ratePerSqft">Est. Grey Rate (₹/sqft)</label>
+            <input id="ratePerSqft" type="number" min="800" max="3500" value="1150" required />
           </div>
         </div>
 
-        <div class="field">
-          <label>अतिरिक्त कमरे व सुविधा</label>
-          <div class="checks">
-            <label class="chip"><input type="checkbox" id="optPuja" checked /> Puja</label>
-            <label class="chip"><input type="checkbox" id="optGuest" checked /> Guest Room</label>
-            <label class="chip"><input type="checkbox" id="optStore" checked /> Store Room</label>
-            <label class="chip"><input type="checkbox" id="optDressing" checked /> Dressing Room</label>
-          </div>
-        </div>
-
-        <div class="field">
-          <label>वास्तु मोड</label>
-          <select id="vastuMode">
-            <option value="strict" selected>Strict Vastu</option>
-            <option value="flexible">Flexible Edit</option>
-          </select>
-        </div>
-
-        <div class="btns">
-          <button type="submit" class="primary">तुरंत नक्शा बनाएं</button>
-          <button type="button" id="resetFormBtn">Reset</button>
+        <div class="actions">
+          <button type="submit" class="btn-primary">Submit Information</button>
+          <button type="button" id="generateDrawingBtn" class="btn-accent" disabled>Generate Drawing</button>
+          <button type="button" id="downloadPdfBtn" class="btn-gold" disabled>Download PDF</button>
+          <button type="button" id="groundPngBtn" class="btn-light" disabled>Ground PNG</button>
+          <button type="button" id="firstPngBtn" class="btn-light" disabled>1st Floor PNG</button>
+          <button type="button" id="rotateBtn" class="btn-light" disabled>Rotate 90°</button>
+          <button type="button" id="resetBtn" class="btn-light">Reset to Vastu</button>
         </div>
       </form>
     </section>
 
-    <section class="card">
-      <div class="floor-tabs" id="floorTabs"></div>
+    <section class="metrics">
+      <div class="metric">
+        <div class="k">Vastu &amp; Grid Score</div>
+        <div class="v" id="scoreVal">100 / 100</div>
+      </div>
+      <div class="metric">
+        <div class="k">Drop / Dummy Beam</div>
+        <div class="v" id="beamVal">7 / 1</div>
+      </div>
+      <div class="metric">
+        <div class="k">Est. Grey Cost</div>
+        <div class="v" id="costVal">₹28.8L</div>
+      </div>
+    </section>
 
-      <div class="kpi-bar">
-        <div class="kpi"><div class="k">Vastu Score</div><div class="v" id="kpiScore">100/100</div></div>
-        <div class="kpi"><div class="k">Columns (Aligned)</div><div class="v" id="kpiCols">0</div></div>
-        <div class="kpi"><div class="k">Drop / Dummy Beam</div><div class="v" id="kpiBeams">0 / 0</div></div>
-        <div class="kpi"><div class="k">Est. Grey Cost</div><div class="v" id="kpiCost">₹0</div></div>
+    <section class="card" id="drawingSection">
+      <div id="drawingWrapper" style="display:none;">
+        <div class="canvas-box">
+          <canvas id="groundCanvas" width="1200" height="780"></canvas>
+        </div>
+        <div class="canvas-box" id="firstFloorBox">
+          <canvas id="firstCanvas" width="1200" height="780"></canvas>
+        </div>
       </div>
 
-      <canvas id="planCanvas" width="920" height="560"></canvas>
-
-      <div class="edit-bar">
-        <select id="roomSelect" style="max-width:210px"></select>
-        <input id="renameInput" placeholder="नया नाम (Rename)" style="max-width:170px" />
-        <button type="button" id="renameBtn">Rename</button>
-        <button type="button" id="swapBtn">Swap Next</button>
-        <button type="button" id="rotateBtn">Rotate 90°</button>
-        <button type="button" id="resetVastuBtn">Reset to Vastu</button>
-      </div>
-
-      <div class="btns dl-bar" id="downloadButtons"></div>
-
-      <div class="notes" style="margin-top:10px">
+      <div class="notes" id="civilNotes">
         <strong>वास्तु, ऑटो-OTS और सिविल नोट्स:</strong>
-        <ul id="notesList"></ul>
+        <ul style="margin:6px 0 0 18px;">
+          <li>पहले ऊपर फ़ॉर्म भरकर <strong>Submit Information</strong> दबाएँ, फिर <strong>Generate Drawing</strong> से नक्शा व PDF तैयार करें।</li>
+          <li>Auto-OTS व प्लंबिंग शाफ़्ट कॉलम-ग्रिड के अनुसार स्वतः एडजस्ट होते हैं।</li>
+        </ul>
       </div>
 
       <div class="disclaimer">
-        <strong>Disclaimer:</strong> यह प्रारंभिक वास्तु एवं प्लानिंग प्रोटोटाइप है। अंतिम सरिया (Bar Bending Schedule), कंक्रीट ग्रेड, सेटबैक और नगर-नियम स्वीकृति के लिए निर्माण से पहले लाइसेंस प्राप्त सिविल/स्ट्रक्चरल इंजीनियर से सत्यापन करें।
+        Disclaimer: यह प्रारंभिक वास्तु एवं प्लानिंग प्रोटोटाइप है। अंतिम सरिया (Bar Bending Schedule), कंक्रीट ग्रेड, सेटबैक और नगर-नियम स्वीकृति के लिए निर्माण से पहले लाइसेंस प्राप्त सिविल/स्ट्रक्चरल इंजीनियर से सत्यापन करें।
       </div>
     </section>
+  </main>
+
+  <div id="autoUpdateBar">
+    <span id="autoUpdateText">नया वर्शन उपलब्ध है।</span>
+    <div style="display:flex;gap:8px;">
+      <button type="button" id="reloadAppBtn" style="background:#fff;color:#0f5c4c;padding:6px 10px;border-radius:6px;">अभी अपडेट करें</button>
+      <a href="https://github.com/easywaystechno-471/Vishwakarma/releases/latest" target="_blank" rel="noopener" style="background:#eab308;color:#111827;text-decoration:none;padding:6px 10px;border-radius:6px;font-weight:700;">APK</a>
+    </div>
   </div>
-</div>
 
-<script>
-(() => {
-  const FLOOR_LABELS = {
-    ground: "Ground Floor",
-    first: "1st Floor",
-    second: "2nd Floor",
-    third: "3rd Floor"
-  };
+  <script>
+    const VK = {
+      submitted: false,
+      rotation: 0,
+      cfg: {
+        plotW: 25,
+        plotL: 50,
+        facing: "N",
+        floors: 2,
+        kitchenType: "OPEN",
+        frontBath: "NO",
+        ratePerSqft: 1150,
+        beamDrop: 7,
+        beamDummy: 1,
+        score: 100,
+        costText: "₹28.8L"
+      },
+      groundRooms: [
+        { name: "Puja", size: "6'×6'", zone: "NE", x: 0.00, y: 0.00, w: 0.24, h: 0.20 },
+        { name: "Drawing Room", size: "11'×13'", zone: "N/E", x: 0.24, y: 0.00, w: 0.40, h: 0.26 },
+        { name: "Kitchen", size: "10'×10'", zone: "SE", x: 0.64, y: 0.00, w: 0.36, h: 0.26 },
+        { name: "Master Bedroom", size: "11'×13'", zone: "SW", x: 0.00, y: 0.26, w: 0.36, h: 0.34 },
+        { name: "Guest Room", size: "11'×11'", zone: "NW", x: 0.36, y: 0.26, w: 0.32, h: 0.30 },
+        { name: "Car Parking", size: "11'×16'", zone: "Front/S", x: 0.68, y: 0.26, w: 0.32, h: 0.38 },
+        { name: "Staircase", size: "3.5' Wide", zone: "Mid/S", x: 0.36, y: 0.56, w: 0.32, h: 0.24, isStair: true },
+        { name: "Auto-OTS / Shaft", size: "4'×4'", zone: "NE/Side", x: 0.00, y: 0.60, w: 0.36, h: 0.20, isOts: true }
+      ],
+      firstRooms: [
+        { name: "Balcony / Terrace", size: "6'×12'", zone: "N/E", x: 0.00, y: 0.00, w: 0.34, h: 0.20 },
+        { name: "Family Lounge", size: "12'×14'", zone: "Center", x: 0.34, y: 0.00, w: 0.36, h: 0.28 },
+        { name: "Pantry / Study", size: "8'×10'", zone: "SE", x: 0.70, y: 0.00, w: 0.30, h: 0.26 },
+        { name: "Bedroom 2", size: "12'×13'", zone: "SW", x: 0.00, y: 0.20, w: 0.34, h: 0.36 },
+        { name: "Bedroom 3", size: "11'×12'", zone: "NW", x: 0.34, y: 0.28, w: 0.36, h: 0.30 },
+        { name: "Sit-out Deck", size: "10'×12'", zone: "Front/S", x: 0.70, y: 0.26, w: 0.30, h: 0.38 },
+        { name: "Staircase Landing", size: "3.5' Wide", zone: "Mid/S", x: 0.34, y: 0.58, w: 0.36, h: 0.22, isStair: true },
+        { name: "Auto-OTS / Shaft", size: "4'×4'", zone: "Aligned", x: 0.00, y: 0.56, w: 0.34, h: 0.24, isOts: true }
+      ]
+    };
 
-  let state = {
-    plotW: 30, plotL: 50, facing: "N", openSides: 1,
-    floors: ["ground", "first"],
-    activeFloor: "ground",
-    bhk: 3, parking: "car",
-    bathType: "attached_combined", bathCount: "2", bathWhere: "last",
-    kitchenStyle: "closed", kitchenSize: "medium",
-    optPuja: true, optGuest: true, optStore: true, optDressing: true,
-    vastuMode: "strict",
-    plans: {},
-    overrides: {}
-  };
-
-  const $ = (id) => document.getElementById(id);
-
-  function toggleBathFields() {
-    const isSep = $("bathType").value === "separate";
-    $("attachedOptions").classList.toggle("hidden", isSep);
-  }
-
-  function readForm() {
-    const floors = [...document.querySelectorAll(".fl-chk:checked")].map(c => c.value);
-    state.plotW = Math.max(15, Number($("plotW").value) || 30);
-    state.plotL = Math.max(20, Number($("plotL").value) || 50);
-    state.facing = $("facing").value;
-    state.openSides = Number($("openSides").value) || 1;
-    state.floors = floors.length ? floors : ["ground"];
-    if (!state.floors.includes(state.activeFloor)) state.activeFloor = state.floors[0];
-    state.bhk = Number($("bhk").value) || 3;
-    state.parking = $("parking").value;
-    state.bathType = $("bathType").value;
-    state.bathCount = $("bathCount").value;
-    state.bathWhere = $("bathWhere").value;
-    state.kitchenStyle = $("kitchenStyle").value;
-    state.kitchenSize = $("kitchenSize").value;
-    state.optPuja = $("optPuja").checked;
-    state.optGuest = $("optGuest").checked;
-    state.optStore = $("optStore").checked;
-    state.optDressing = $("optDressing").checked;
-    state.vastuMode = $("vastuMode").value;
-  }
-
-  function buildFloorRooms(floorKey) {
-    const w = state.plotW, l = state.plotL;
-    const bathTag = state.bathType === "separate"
-      ? "Sep. WC/Bath"
-      : `Att. ${state.bathWhere === "front" ? "Front" : "Back"} (${state.bathCount})`;
-
-    const rooms = [];
-    if (floorKey === "ground") {
-      if (state.optPuja) rooms.push({ id: "puja", name: "Puja", zone: "NE", w: 6, h: 6, tag: "Vastu" });
-      rooms.push({ id: "drawing", name: "Drawing Room", zone: "N/E", w: Math.round(w * 0.45), h: 13, tag: "Front" });
-      rooms.push({ id: "kitchen", name: "Kitchen", zone: "SE", w: state.kitchenSize === "large" ? 12 : state.kitchenSize === "small" ? 8 : 10, h: 10, tag: state.kitchenStyle === "open" ? "Open" : "Closed" });
-      rooms.push({ id: "master", name: "Master Bedroom", zone: "SW", w: Math.round(w * 0.45), h: 13, tag: state.optDressing ? "Dressing + " + bathTag : bathTag });
-      if (state.optGuest) rooms.push({ id: "guest", name: "Guest Room", zone: "NW", w: 11, h: 11, tag: "Guest" });
-      if (state.optStore) rooms.push({ id: "store", name: "Store Room", zone: "W/SW", w: 7, h: 7, tag: "Dummy Beam" });
-      if (state.parking !== "none") rooms.push({ id: "parking", name: state.parking === "car" ? "Car Parking" : "Bike Parking", zone: "Front/S", w: 11, h: 16, tag: "Ramp" });
-    } else {
-      const prefix = FLOOR_LABELS[floorKey].split(" ")[0] + " ";
-      rooms.push({ id: "master", name: prefix + "Master Bedroom", zone: "SW", w: Math.round(w * 0.45), h: 13, tag: state.optDressing ? "Dressing + Bath" : "Aligned" });
-      rooms.push({ id: "bed2", name: prefix + "Bedroom 2", zone: "SE/E", w: 12, h: 12, tag: bathTag });
-      if (state.bhk >= 3) rooms.push({ id: "bed3", name: prefix + "Bedroom 3", zone: "NW/N", w: 11, h: 11, tag: "Aligned" });
-      if (state.optStore) rooms.push({ id: "store", name: prefix + "Store Room", zone: "W/SW", w: 7, h: 7, tag: "Dummy Beam" });
-      rooms.push({ id: "balcony", name: prefix + "Sit-out / Balcony", zone: "N/E", w: Math.round(w * 0.4), h: 6, tag: "Auto-OTS" });
-    }
-    rooms.push({ id: "ots", name: "Auto-OTS / Shaft", zone: "NE/Side", w: 4, h: 4, tag: "No-Input USP" });
-    return rooms;
-  }
-
-  function computeStructural(rooms) {
-    const colsX = Math.max(2, Math.round(state.plotW / 12) + 1);
-    const colsY = Math.max(2, Math.round(state.plotL / 13) + 1);
-    const totalCols = colsX * colsY;
-    const dropBeams = rooms.filter(r => r.id !== "store" && r.id !== "ots").length + colsX;
-    const dummyBeams = Math.max(1, rooms.filter(r => r.id === "store" || r.tag.includes("Dressing")).length);
-    const floorArea = state.plotW * state.plotL;
-    const estCost = Math.round(floorArea * state.floors.length * 1150);
-    return { totalCols, dropBeams, dummyBeams, estCost };
-  }
-
-  function computeScore(rooms, floorKey) {
-    let score = 100;
-    const notes = [
-      `Auto-OTS व प्लंबिंग शाफ्ट ${FLOOR_LABELS[floorKey]} में कॉलम-ग्रिड के अनुसार स्वतः सेट।`,
-      `Front Bath (${state.bathWhere === "front" ? "हाँ" : "नहीं"}) और ${state.kitchenStyle.toUpperCase()} Kitchen के अनुसार लोड संतुलित।`
-    ];
-    const ov = state.overrides[floorKey] || 0;
-    if (ov > 0) {
-      score -= ov * 5;
-      notes.push(`एडिट/ओवरराइड लागू (${ov} बदलाव) — Reset to Vastu से मूल स्कोर लौट आएगा।`);
-    }
-    if (state.bathType === "attached_combined" && state.bathWhere === "front" && state.vastuMode === "strict") {
-      score -= 8;
-      notes.push("Strict Vastu नोट: आगे के रूम में Attached Bath से हल्की ऊर्जा/प्राइवेसी कटौती।");
-    }
-    return { score: Math.max(55, score), notes };
-  }
-
-  function generateAll() {
-    readForm();
-    state.plans = {};
-    state.overrides = {};
-    for (const f of state.floors) state.plans[f] = buildFloorRooms(f);
-    renderTabs();
-    renderActiveFloor();
-    renderDownloads();
-  }
-
-  function renderTabs() {
-    const wrap = $("floorTabs");
-    wrap.innerHTML = "";
-    for (const f of state.floors) {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.textContent = FLOOR_LABELS[f];
-      btn.className = f === state.activeFloor ? "active" : "";
-      btn.onclick = () => { state.activeFloor = f; renderTabs(); renderActiveFloor(); };
-      wrap.appendChild(btn);
-    }
-  }
-
-  function renderActiveFloor() {
-    const f = state.activeFloor;
-    const rooms = state.plans[f] || [];
-    const struct = computeStructural(rooms);
-    const { score, notes } = computeScore(rooms, f);
-
-    $("kpiScore").textContent = `${score}/100`;
-    $("kpiCols").textContent = `${struct.totalCols} (Aligned)`;
-    $("kpiBeams").textContent = `${struct.dropBeams} / ${struct.dummyBeams}`;
-    $("kpiCost").textContent = `₹${(struct.estCost / 100000).toFixed(1)}L`;
-
-    const sel = $("roomSelect");
-    const prev = sel.value;
-    sel.innerHTML = rooms.map((r, i) => `<option value="${i}">${r.name} (${r.w}'×${r.h}')</option>`).join("");
-    if (prev && rooms[prev]) sel.value = prev;
-
-    $("notesList").innerHTML = notes.map(n => `<li>${n}</li>`).join("");
-    drawCanvas(f, rooms, score);
-  }
-
-  function drawCanvas(floorKey, rooms, score) {
-    const cv = $("planCanvas");
-    const ctx = cv.getContext("2d");
-    ctx.clearRect(0, 0, cv.width, cv.height);
-
-    // Header strip
-    ctx.fillStyle = "#0f5c4c";
-    ctx.fillRect(0, 0, cv.width, 44);
-    ctx.fillStyle = "#fff";
-    ctx.font = "bold 16px sans-serif";
-    ctx.fillText(`विश्वकर्मा — ${FLOOR_LABELS[floorKey]} | Plot ${state.plotW}'×${state.plotL}' | Facing ${state.facing} | Score ${score}/100`, 16, 28);
-
-    // 9x9 Vastu grid background
-    const padX = 24, padY = 62, w = cv.width - 48, h = cv.height - 86;
-    ctx.strokeStyle = "#e5e7eb";
-    for (let i = 0; i <= 9; i++) {
-      const gx = padX + (w / 9) * i;
-      const gy = padY + (h / 9) * i;
-      ctx.beginPath(); ctx.moveTo(gx, padY); ctx.lineTo(gx, padY + h); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(padX, gy); ctx.lineTo(padX + w, gy); ctx.stroke();
+    function formatDDMMYYYY(d = new Date()) {
+      const dd = String(d.getDate()).padStart(2, "0");
+      const mm = String(d.getMonth() + 1).padStart(2, "0");
+      const yyyy = d.getFullYear();
+      return `${dd}-${mm}-${yyyy}`;
     }
 
-    // Room blocks
-    const cols = 3;
-    const cellW = w / cols;
-    const rows = Math.ceil(rooms.length / cols);
-    const cellH = h / Math.max(1, rows);
+    function computeMetrics() {
+      const area = VK.cfg.plotW * VK.cfg.plotL * VK.cfg.floors;
+      const rawCost = area * 0.76 * VK.cfg.ratePerSqft;
+      const lakhs = (rawCost / 100000).toFixed(1);
+      VK.cfg.costText = `₹${lakhs}L`;
 
-    rooms.forEach((r, idx) => {
-      const c = idx % cols;
-      const row = Math.floor(idx / cols);
-      const x = padX + c * cellW + 6;
-      const y = padY + row * cellH + 6;
-      const bw = cellW - 12;
-      const bh = cellH - 12;
+      let score = 100;
+      if (VK.cfg.frontBath === "YES") score -= 6;
+      if (VK.cfg.kitchenType === "CLOSED") score -= 2;
+      VK.cfg.score = Math.max(75, score);
 
-      ctx.fillStyle = r.id === "ots" ? "#ecfeff" : "#f8fafc";
-      ctx.fillRect(x, y, bw, bh);
+      const spanFactor = Math.max(1, Math.round(VK.cfg.plotW / 12));
+      VK.cfg.beamDrop = 4 + spanFactor * VK.cfg.floors;
+      VK.cfg.beamDummy = VK.cfg.kitchenType === "OPEN" ? 1 : 0;
 
+      document.getElementById("scoreVal").textContent = `${VK.cfg.score} / 100`;
+      document.getElementById("beamVal").textContent = `${VK.cfg.beamDrop} / ${VK.cfg.beamDummy}`;
+      document.getElementById("costVal").textContent = VK.cfg.costText;
+      document.getElementById("statusBadge").textContent = `Date: ${formatDDMMYYYY()}`;
+    }
+
+    function transformCoord(x, y, w, h, rot) {
+      if (rot === 90) return { x: 1 - y - h, y: x, w: h, h: w };
+      if (rot === 180) return { x: 1 - x - w, y: 1 - y - h, w, h };
+      if (rot === 270) return { x: y, y: 1 - x - w, w: h, h: w };
+      return { x, y, w, h };
+    }
+
+    function drawFloorCAD(canvasId, title, rooms) {
+      const canvas = document.getElementById(canvasId);
+      const ctx = canvas.getContext("2d");
+      const W = canvas.width, H = canvas.height;
+      ctx.clearRect(0, 0, W, H);
+
+      // Header bar
+      ctx.fillStyle = "#0f5c4c";
+      ctx.fillRect(0, 0, W, 62);
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 21px sans-serif";
+      ctx.fillText(`विश्वकर्मा — ${title} | Plot ${VK.cfg.plotW}'×${VK.cfg.plotL}' | Facing ${VK.cfg.facing}`, 22, 39);
+      ctx.font = "14px sans-serif";
+      ctx.fillText(`Date: ${formatDDMMYYYY()} | Beam: ${VK.cfg.beamDrop}/${VK.cfg.beamDummy} | Est: ${VK.cfg.costText}`, W - 445, 39);
+
+      // Plot border
+      const pad = 34, topY = 88;
+      const pw = W - pad * 2, ph = H - topY - 46;
+      ctx.strokeStyle = "#0f172a";
+      ctx.lineWidth = 4;
+      ctx.strokeRect(pad, topY, pw, ph);
+
+      // Column grid lines
       ctx.save();
-      if (r.tag.includes("Dummy")) ctx.setLineDash([7, 5]);
-      ctx.strokeStyle = r.tag.includes("Dummy") ? "#b45309" : "#1f2937";
-      ctx.lineWidth = r.tag.includes("Dummy") ? 2 : 2.5;
-      ctx.strokeRect(x, y, bw, bh);
+      ctx.setLineDash([6, 6]);
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.lineWidth = 1;
+      for (let i = 1; i <= 3; i++) {
+        const gx = pad + (pw * i) / 4;
+        ctx.beginPath(); ctx.moveTo(gx, topY); ctx.lineTo(gx, topY + ph); ctx.stroke();
+      }
+      for (let j = 1; j <= 4; j++) {
+        const gy = topY + (ph * j) / 5;
+        ctx.beginPath(); ctx.moveTo(pad, gy); ctx.lineTo(pad + pw, gy); ctx.stroke();
+      }
       ctx.restore();
 
-      ctx.fillStyle = "#111827";
-      ctx.font = "bold 14px sans-serif";
-      ctx.fillText(r.name, x + 10, y + 24);
-      ctx.fillStyle = "#4b5563";
-      ctx.font = "12px sans-serif";
-      ctx.fillText(`${r.w}' × ${r.h}' • Zone: ${r.zone}`, x + 10, y + 44);
-      ctx.fillStyle = "#0f5c4c";
-      ctx.fillText(r.tag, x + 10, y + 64);
+      // Rooms
+      rooms.forEach((r) => {
+        const tr = transformCoord(r.x, r.y, r.w, r.h, VK.rotation);
+        const rx = pad + tr.x * pw;
+        const ry = topY + tr.y * ph;
+        const rw = tr.w * pw;
+        const rh = tr.h * ph;
 
-      // Column node (C)
-      ctx.fillStyle = "#0f5c4c";
-      ctx.beginPath();
-      ctx.arc(x, y, 5, 0, Math.PI * 2);
-      ctx.fill();
-    });
-  }
+        ctx.fillStyle = r.isOts ? "#e0f2fe" : (r.isStair ? "#fef3c7" : "#f8fafc");
+        ctx.fillRect(rx, ry, rw, rh);
 
-  function downloadFloorPNG(floorKey) {
-    const rooms = state.plans[floorKey] || [];
-    const { score } = computeScore(rooms, floorKey);
-    drawCanvas(floorKey, rooms, score);
-    const cv = $("planCanvas");
-    const link = document.createElement("a");
-    link.download = `Vishwakarma_${FLOOR_LABELS[floorKey].replace(/\s+/g, "_")}.png`;
-    link.href = cv.toDataURL("image/png");
-    link.click();
-  }
+        ctx.strokeStyle = r.isOts ? "#0284c7" : "#0f172a";
+        ctx.lineWidth = r.isOts ? 2.5 : 3.5;
+        ctx.strokeRect(rx, ry, rw, rh);
 
-  function renderDownloads() {
-    const box = $("downloadButtons");
-    box.innerHTML = "";
-    for (const f of state.floors) {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.textContent = `${FLOOR_LABELS[f]} PNG`;
-      btn.onclick = () => downloadFloorPNG(f);
-      box.appendChild(btn);
+        if (r.isStair) {
+          ctx.strokeStyle = "#92400e";
+          ctx.lineWidth = 1.5;
+          const steps = 8;
+          for (let s = 1; s < steps; s++) {
+            const sy = ry + (rh * s) / steps;
+            ctx.beginPath(); ctx.moveTo(rx + 6, sy); ctx.lineTo(rx + rw - 6, sy); ctx.stroke();
+          }
+        } else if (!r.isOts && rw > 110 && rh > 90) {
+          ctx.beginPath();
+          ctx.strokeStyle = "#64748b";
+          ctx.lineWidth = 1.5;
+          ctx.arc(rx + 18, ry + rh - 6, 28, -Math.PI / 2, 0);
+          ctx.stroke();
+        }
+
+        // Column markers at corners
+        ctx.fillStyle = "#0f5c4c";
+        [[rx, ry], [rx + rw, ry], [rx, ry + rh], [rx + rw, ry + rh]].forEach(([cx, cy]) => {
+          ctx.fillRect(cx - 5, cy - 5, 10, 10);
+        });
+
+        ctx.fillStyle = "#0f172a";
+        ctx.font = "bold 18px sans-serif";
+        ctx.fillText(r.name, rx + 14, ry + 30);
+        ctx.fillStyle = "#475569";
+        ctx.font = "14px sans-serif";
+        ctx.fillText(`${r.size} · Zone: ${r.zone}`, rx + 14, ry + 54);
+      });
+
+      // Footer
+      ctx.fillStyle = "#334155";
+      ctx.font = "13px sans-serif";
+      ctx.fillText(`Rotation: ${VK.rotation}° | Kitchen: ${VK.cfg.kitchenType} | Front Bath: ${VK.cfg.frontBath}`, pad, H - 16);
     }
-    const pdfBtn = document.createElement("button");
-    pdfBtn.type = "button";
-    pdfBtn.className = "primary";
-    pdfBtn.textContent = "Print / Save PDF (All Floors)";
-    pdfBtn.onclick = () => window.print();
-    box.appendChild(pdfBtn);
-  }
 
-  $("bathType").addEventListener("change", toggleBathFields);
-  $("planForm").addEventListener("submit", (e) => { e.preventDefault(); generateAll(); });
-  $("resetFormBtn").addEventListener("click", () => { $("planForm").reset(); toggleBathFields(); generateAll(); });
+    function downloadCanvasPng(canvasId, filename) {
+      const canvas = document.getElementById(canvasId);
+      const a = document.createElement("a");
+      a.href = canvas.toDataURL("image/png");
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }
 
-  $("renameBtn").addEventListener("click", () => {
-    const idx = Number($("roomSelect").value);
-    const val = $("renameInput").value.trim();
-    const rooms = state.plans[state.activeFloor];
-    if (!val || !rooms || !rooms[idx]) return;
-    rooms[idx].name = val;
-    $("renameInput").value = "";
-    state.overrides[state.activeFloor] = (state.overrides[state.activeFloor] || 0) + 1;
-    renderActiveFloor();
-  });
+    function buildPdfFromCanvases(canvases, filename) {
+      const encoder = new TextEncoder();
+      const chunks = [];
+      let offset = 0;
+      const offsets = [0];
 
-  $("swapBtn").addEventListener("click", () => {
-    const idx = Number($("roomSelect").value);
-    const rooms = state.plans[state.activeFloor];
-    if (!rooms || rooms.length < 2) return;
-    const next = (idx + 1) % rooms.length;
-    [rooms[idx], rooms[next]] = [rooms[next], rooms[idx]];
-    state.overrides[state.activeFloor] = (state.overrides[state.activeFloor] || 0) + 1;
-    renderActiveFloor();
-  });
+      const pushStr = (s) => { const b = encoder.encode(s); chunks.push(b); offset += b.length; };
+      const pushBytes = (b) => { chunks.push(b); offset += b.length; };
 
-  $("rotateBtn").addEventListener("click", () => {
-    const idx = Number($("roomSelect").value);
-    const rooms = state.plans[state.activeFloor];
-    if (!rooms || !rooms[idx]) return;
-    [rooms[idx].w, rooms[idx].h] = [rooms[idx].h, rooms[idx].w];
-    state.overrides[state.activeFloor] = (state.overrides[state.activeFloor] || 0) + 1;
-    renderActiveFloor();
-  });
+      pushStr("%PDF-1.4\n");
+      const totalObjs = 2 + canvases.length * 3;
+      const pagesKids = [];
+      const objDefs = [];
 
-  $("resetVastuBtn").addEventListener("click", () => {
-    state.plans[state.activeFloor] = buildFloorRooms(state.activeFloor);
-    state.overrides[state.activeFloor] = 0;
-    renderActiveFloor();
-  });
+      for (let i = 0; i < canvases.length; i++) {
+        const dataUrl = canvases[i].toDataURL("image/jpeg", 0.92);
+        const base64 = dataUrl.split(",")[1];
+        const bin = atob(base64);
+        const jpg = new Uint8Array(bin.length);
+        for (let j = 0; j < bin.length; j++) jpg[j] = bin.charCodeAt(j);
 
-  toggleBathFields();
-  generateAll();
-})();
-</script>
+        const imgId = 3 + i * 3;
+        const contentId = imgId + 1;
+        const pageId = imgId + 2;
+        pagesKids.push(`${pageId} 0 R`);
+
+        const streamCmd = `q 555 0 0 361 20 240 cm /Im${i} Do Q\n`;
+        objDefs.push({
+          id: imgId,
+          header: `${imgId} 0 obj\n<< /Type /XObject /Subtype /Image /Width ${canvases[i].width} /Height ${canvases[i].height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>\nstream\n`,
+          body: jpg,
+          footer: `\nendstream\nendobj\n`
+        });
+        objDefs.push({ id: contentId, text: `${contentId} 0 obj\n<< /Length ${streamCmd.length} >>\nstream\n${streamCmd}endstream\nendobj\n` });
+        objDefs.push({ id: pageId, text: `${pageId} 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /Im${i} ${imgId} 0 R >> >> /Contents ${contentId} 0 R >>\nendobj\n` });
+      }
+
+      objDefs.sort((a, b) => a.id - b.id);
+      const writeObj = (id, fn) => { offsets[id] = offset; fn(); };
+
+      writeObj(1, () => pushStr("1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n"));
+      writeObj(2, () => pushStr(`2 0 obj\n<< /Type /Pages /Kids [${pagesKids.join(" ")}] /Count ${canvases.length} >>\nendobj\n`));
+
+      for (const d of objDefs) {
+        writeObj(d.id, () => {
+          if (d.body) { pushStr(d.header); pushBytes(d.body); pushStr(d.footer); }
+          else { pushStr(d.text); }
+        });
+      }
+
+      const xrefStart = offset;
+      pushStr(`xref\n0 ${totalObjs + 1}\n0000000000 65535 f \n`);
+      for (let i = 1; i <= totalObjs; i++) pushStr(`${String(offsets[i]).padStart(10, "0")} 00000 n \n`);
+      pushStr(`trailer\n<< /Size ${totalObjs + 1} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF`);
+
+      const blob = new Blob(chunks, { type: "application/pdf" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+    }
+
+    function renderDrawings() {
+      document.getElementById("drawingWrapper").style.display = "block";
+      drawFloorCAD("groundCanvas", "Ground Floor", VK.groundRooms);
+
+      const firstBox = document.getElementById("firstFloorBox");
+      if (VK.cfg.floors >= 2) {
+        firstBox.style.display = "block";
+        drawFloorCAD("firstCanvas", "1st Floor", VK.firstRooms);
+      } else {
+        firstBox.style.display = "none";
+      }
+
+      document.getElementById("civilNotes").innerHTML = `
+        <strong>वास्तु, ऑटो-OTS और सिविल नोट्स:</strong>
+        <ul style="margin:6px 0 0 18px;">
+          <li>Plot ${VK.cfg.plotW}'×${VK.cfg.plotL}' (${VK.cfg.facing} Facing) के अनुसार Auto-OTS व कॉलम-ग्रिड तैयार है।</li>
+          <li>Kitchen: <strong>${VK.cfg.kitchenType}</strong> · Front Bath: <strong>${VK.cfg.frontBath}</strong> · Beam: <strong>${VK.cfg.beamDrop}/${VK.cfg.beamDummy}</strong>।</li>
+          <li>अपडेटेड तारीख: <strong>${formatDDMMYYYY()}</strong>।</li>
+        </ul>
+      `;
+    }
+
+    function setDrawingButtonsEnabled(enabled) {
+      ["generateDrawingBtn", "downloadPdfBtn", "groundPngBtn", "firstPngBtn", "rotateBtn"].forEach((id) => {
+        document.getElementById(id).disabled = !enabled;
+      });
+    }
+
+    document.getElementById("planForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      VK.cfg.plotW = Number(document.getElementById("plotW").value) || 25;
+      VK.cfg.plotL = Number(document.getElementById("plotL").value) || 50;
+      VK.cfg.facing = document.getElementById("facing").value;
+      VK.cfg.floors = Number(document.getElementById("floors").value) || 2;
+      VK.cfg.kitchenType = document.getElementById("kitchenType").value;
+      VK.cfg.frontBath = document.getElementById("frontBath").value;
+      VK.cfg.ratePerSqft = Number(document.getElementById("ratePerSqft").value) || 1150;
+      VK.submitted = true;
+      computeMetrics();
+      setDrawingButtonsEnabled(true);
+      renderDrawings();
+    });
+
+    document.getElementById("generateDrawingBtn").addEventListener("click", () => {
+      if (!VK.submitted) return;
+      renderDrawings();
+    });
+
+    document.getElementById("downloadPdfBtn").addEventListener("click", () => {
+      if (!VK.submitted) return;
+      renderDrawings();
+      const pages = [document.getElementById("groundCanvas")];
+      if (VK.cfg.floors >= 2) pages.push(document.getElementById("firstCanvas"));
+      buildPdfFromCanvases(pages, `Vishwakarma-${VK.cfg.plotW}x${VK.cfg.plotL}-${formatDDMMYYYY()}.pdf`);
+    });
+
+    document.getElementById("groundPngBtn").addEventListener("click", () => {
+      downloadCanvasPng("groundCanvas", `Vishwakarma-Ground-${formatDDMMYYYY()}.png`);
+    });
+
+    document.getElementById("firstPngBtn").addEventListener("click", () => {
+      downloadCanvasPng("firstCanvas", `Vishwakarma-1stFloor-${formatDDMMYYYY()}.png`);
+    });
+
+    document.getElementById("rotateBtn").addEventListener("click", () => {
+      VK.rotation = (VK.rotation + 90) % 360;
+      renderDrawings();
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      document.getElementById("plotW").value = 25;
+      document.getElementById("plotL").value = 50;
+      document.getElementById("facing").value = "N";
+      document.getElementById("floors").value = "2";
+      document.getElementById("kitchenType").value = "OPEN";
+      document.getElementById("frontBath").value = "NO";
+      document.getElementById("ratePerSqft").value = 1150;
+      VK.rotation = 0;
+      VK.submitted = false;
+      computeMetrics();
+      setDrawingButtonsEnabled(false);
+      document.getElementById("drawingWrapper").style.display = "none";
+    });
+
+    // Auto-update check via version.json
+    (async function checkAutoUpdate() {
+      const VERSION_URL = "https://easywaystechno-471.github.io/Vishwakarma/version.json";
+      const KEY = "vk_build_id";
+      try {
+        const res = await fetch(`${VERSION_URL}?t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) return;
+        const data = await res.json();
+        const remoteId = String(data.buildId || data.version || "");
+        if (!remoteId) return;
+        const localId = localStorage.getItem(KEY);
+        if (!localId) { localStorage.setItem(KEY, remoteId); return; }
+        if (localId !== remoteId) {
+          const bar = document.getElementById("autoUpdateBar");
+          document.getElementById("autoUpdateText").textContent = `नया अपडेट तैयार है (Build: ${remoteId})`;
+          bar.style.display = "flex";
+          document.getElementById("reloadAppBtn").onclick = () => {
+            localStorage.setItem(KEY, remoteId);
+            const url = new URL(window.location.href);
+            url.searchParams.set("v", remoteId);
+            window.location.replace(url.toString());
+          };
+        }
+      } catch (_) {}
+    })();
+
+    computeMetrics();
+  </script>
 </body>
 </html>
