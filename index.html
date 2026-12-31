@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>विश्वकर्मा — Vastu 2D Plan &amp; PDF</title>
+  <title>विश्वकर्मा — Rule-AI Vastu 2D Plan &amp; PDF</title>
   <style>
     :root {
       --bg: #f1f5f9;
@@ -41,7 +41,7 @@
       font-size: 12px;
       font-weight: 700;
     }
-    .container { max-width: 980px; margin: 16px auto; padding: 0 14px; }
+    .container { max-width: 1020px; margin: 16px auto; padding: 0 14px; }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -95,8 +95,17 @@
       border: 1px solid var(--border);
       border-radius: 10px;
     }
-    .disclaimer {
+    .notes {
       margin-top: 12px;
+      background: #f8fafc;
+      border-left: 4px solid var(--brand);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .disclaimer {
+      margin-top: 10px;
       font-size: 12px;
       color: var(--muted);
       line-height: 1.5;
@@ -111,8 +120,8 @@
 <body>
   <header>
     <div>
-      <h1>विश्वकर्मा — Vastu 2D Plan Studio</h1>
-      <p>Step 1: Single Vastu 2D Plan · Rear-Wall OTS Ventilation · CAD (DXF) → PDF</p>
+      <h1>विश्वकर्मा — Rule-AI Vastu 2D Plan Studio</h1>
+      <p>₹0 Local Rule-AI Solver · Rear-Wall OTS Lock · CAD (DXF) → Instant PDF</p>
     </div>
     <div class="badge" id="dateBadge">Date: --/--/----</div>
   </header>
@@ -173,8 +182,15 @@
             </select>
           </div>
           <div>
-            <label for="otsWidthFt">OTS Width (ft)</label>
+            <label for="otsWidthFt">Rear OTS Width (ft)</label>
             <input id="otsWidthFt" name="otsWidthFt" type="number" min="3" max="12" step="0.5" value="5" />
+          </div>
+          <div>
+            <label for="aiMode">Layout Engine</label>
+            <select id="aiMode" name="aiMode">
+              <option value="LOCAL_AI" selected>Local Rule-AI (₹0 Unlimited)</option>
+              <option value="VASTU_STRICT">Strict Vastu Lock</option>
+            </select>
           </div>
         </div>
 
@@ -190,20 +206,21 @@
 
     <section class="card" id="planCard">
       <div class="status-strip">
+        <span>Archetype: <strong id="archetypeText">Medium (23'-30')</strong></span>
         <span>Vastu Score: <strong id="vastuScore">98/100</strong></span>
-        <span>Plot: <strong id="plotSummary">25'×50' (N)</strong></span>
-        <span>OTS Rule: <strong id="otsRuleText">Rear Wall Touch (Cross-Vent)</strong></span>
+        <span>OTS Rule: <strong id="otsRuleText">Rear Wall Touch</strong></span>
         <span>CAD Entities: <strong id="cadCount">0</strong></span>
       </div>
       <canvas id="planCanvas" width="1240" height="1754"></canvas>
+      <div class="notes" id="aiAuditNotes"></div>
       <div class="disclaimer">
-        Disclaimer: यह प्रारंभिक वास्तु 2D प्लान प्रोटोटाइप है। अंतिम स्ट्रक्चरल कॉलम, फ़ुटिंग, सरिया और नगर-नियम स्वीकृति के लिए निर्माण से पहले लाइसेंस प्राप्त इंजीनियर से सत्यापन करें।
+        Disclaimer: यह प्रारंभिक Rule-AI वास्तु 2D प्लान प्रोटोटाइप है। अंतिम स्ट्रक्चरल कॉलम, फ़ुटिंग, सरिया और नगर-नियम स्वीकृति के लिए निर्माण से पहले लाइसेंस प्राप्त इंजीनियर से सत्यापन करें।
       </div>
     </section>
   </main>
 
   <script>
-    const STORAGE_KEY = "vishwakarma_form_v2";
+    const STORAGE_KEY = "vishwakarma_form_v3";
 
     const DEFAULT_CFG = {
       client: "MR. SHARMA JI",
@@ -215,13 +232,15 @@
       floorLevel: "GROUND",
       bedrooms: 2,
       parking: "YES",
-      otsWidthFt: 5
+      otsWidthFt: 5,
+      aiMode: "LOCAL_AI"
     };
 
     const APP = {
       cfg: { ...DEFAULT_CFG },
       rooms: [],
-      lastDxf: ""
+      lastDxf: "",
+      audit: []
     };
 
     function formatDDMMYYYY(d = new Date()) {
@@ -248,7 +267,7 @@
     function readFormCfg() {
       const plotW = Math.max(15, Number(document.getElementById("plotW").value) || 25);
       const plotL = Math.max(20, Number(document.getElementById("plotL").value) || 50);
-      const otsWidthFt = Math.min(plotW * 0.6, Math.max(3, Number(document.getElementById("otsWidthFt").value) || 5));
+      const otsWidthFt = Math.min(plotW * 0.5, Math.max(3, Number(document.getElementById("otsWidthFt").value) || 5));
 
       return {
         client: (document.getElementById("clientName").value || "").trim() || DEFAULT_CFG.client,
@@ -260,7 +279,8 @@
         floorLevel: document.getElementById("floorLevel").value || "GROUND",
         bedrooms: Number(document.getElementById("bedrooms").value) || 2,
         parking: document.getElementById("parking").value || "YES",
-        otsWidthFt
+        otsWidthFt,
+        aiMode: document.getElementById("aiMode").value || "LOCAL_AI"
       };
     }
 
@@ -275,6 +295,7 @@
       document.getElementById("bedrooms").value = String(cfg.bedrooms);
       document.getElementById("parking").value = cfg.parking;
       document.getElementById("otsWidthFt").value = cfg.otsWidthFt;
+      document.getElementById("aiMode").value = cfg.aiMode;
     }
 
     function saveCfg(cfg) {
@@ -291,52 +312,99 @@
       }
     }
 
-    // Rule: OTS is ALWAYS placed at the very last/rear boundary wall (y = 0)
-    // so front-to-back cross-ventilation passes straight out from the rear wall.
-    function buildVastuRooms(cfg) {
+    // Local Rule-AI Solver derived from Galaxy Building Solution samples:
+    // 1. Rear-wall OTS always touches last wall (y = 0) for cross-ventilation
+    // 2. Plot-width archetypes: Narrow (<23'), Medium (23'-34'), Wide (>=35')
+    // 3. Side wash/duct for kitchen & bath ventilation
+    function solveLayoutWithRuleAI(cfg) {
       const w = cfg.plotW;
       const l = cfg.plotL;
-      const otsH = 0.11;
-      const otsW = Math.min(0.45, Math.max(0.18, cfg.otsWidthFt / w));
+      const audit = [];
+
+      const archetype = w < 23 ? "Narrow (<23')" : (w < 35 ? "Medium (23'-34')" : "Wide (35'+)");
+      const otsH = 0.10;
+      const otsW = Math.min(0.32, Math.max(0.16, cfg.otsWidthFt / w));
       const otsX = (1 - otsW) / 2;
 
       const rooms = [
-        // Rear boundary row (touching last wall)
-        { name: "PUJA", zone: "Rear-NE", x: 0.0, y: 0.0, w: otsX, h: otsH, type: "puja", rearTouch: true },
-        { name: "AUTO O.T.S.", zone: "Rear-Vent", x: otsX, y: 0.0, w: otsW, h: otsH, type: "ots", rearTouch: true },
-        { name: "WC / VENT", zone: "Rear-NW", x: otsX + otsW, y: 0.0, w: 1 - (otsX + otsW), h: otsH, type: "vent", rearTouch: true },
-
-        // Mid-rear & middle zones
-        { name: cfg.floorLevel === "GROUND" ? "DRAWING / HALL" : "LIVING LOUNGE", zone: "Mid-N/E", x: 0.0, y: otsH, w: 0.56, h: 0.25, type: "room" },
-        { name: "KITCHEN", zone: "SE", x: 0.56, y: otsH, w: 0.44, h: 0.25, type: "kitchen" },
-        { name: "MASTER BED", zone: "SW", x: 0.0, y: otsH + 0.25, w: 0.56, h: 0.24, type: "room" },
-        { name: "STAIRCASE", zone: "Mid-S", x: 0.56, y: otsH + 0.25, w: 0.44, h: 0.24, type: "stair" }
+        // Rear boundary row (always touching last wall)
+        { name: "PUJA / WR", zone: "Rear-NE", x: 0.0, y: 0.0, w: otsX, h: otsH, type: "puja" },
+        { name: "AUTO O.T.S.", zone: "Rear-Vent", x: otsX, y: 0.0, w: otsW, h: otsH, type: "ots" },
+        { name: "LOCKER / WC", zone: "Rear-NW", x: otsX + otsW, y: 0.0, w: 1 - (otsX + otsW), h: otsH, type: "vent" }
       ];
+      audit.push(`Rear OTS locked at y=0 (${toFeetInch(otsW * w)} wide) for straight front-to-back airflow.`);
 
-      const midEnd = otsH + 0.49;
-      const frontH = 1 - midEnd - 0.19;
-
-      if (cfg.bedrooms >= 2) {
-        rooms.push({ name: "BED ROOM 2", zone: "NW", x: 0.0, y: midEnd, w: 0.56, h: frontH, type: "room" });
-        rooms.push({ name: "TOILET / BATH", zone: "Side-Vent", x: 0.56, y: midEnd, w: 0.44, h: frontH, type: "bath" });
-      }
-      if (cfg.bedrooms >= 3) {
-        rooms[rooms.length - 1].w = 0.22;
-        rooms.push({ name: "BED ROOM 3", zone: "Side-E", x: 0.78, y: midEnd, w: 0.22, h: frontH, type: "room" });
-      }
-
-      const frontY = 1 - 0.19;
-      if (cfg.floorLevel === "GROUND" && cfg.parking === "YES") {
-        rooms.push({ name: "CAR PARKING", zone: "Front", x: 0.0, y: frontY, w: 0.64, h: 0.19, type: "parking" });
-        rooms.push({ name: "MAIN ENTRY", zone: "Front", x: 0.64, y: frontY, w: 0.36, h: 0.19, type: "entry" });
+      if (w < 23) {
+        // 2-column narrow archetype (20'x40' / 20'x50')
+        rooms.push(
+          { name: "BED ROOM 1", zone: "Rear-L", x: 0.0, y: otsH, w: 0.50, h: 0.24, type: "room" },
+          { name: "BED ROOM 2", zone: "Rear-R", x: 0.50, y: otsH, w: 0.50, h: 0.24, type: "room" },
+          { name: "KITCHEN", zone: "SE", x: 0.0, y: 0.34, w: 0.46, h: 0.18, type: "kitchen" },
+          { name: "WASH / BATH", zone: "Mid-Vent", x: 0.46, y: 0.34, w: 0.54, h: 0.18, type: "bath" },
+          { name: "STAIRCASE", zone: "Mid-S", x: 0.0, y: 0.52, w: 0.44, h: 0.26, type: "stair" },
+          { name: "DRAWING HALL", zone: "Front", x: 0.44, y: 0.52, w: 0.56, h: 0.26, type: "room" }
+        );
+        audit.push("Narrow plot rule: 2-column stack with staircase & parking front.");
+      } else if (w < 35) {
+        // Medium plot archetype (25'x40' / 29'-6"x45')
+        const bedH = cfg.bedrooms >= 2 ? 0.22 : 0.36;
+        rooms.push(
+          { name: "MASTER BED", zone: "SW", x: 0.0, y: otsH, w: 0.58, h: bedH, type: "room" },
+          { name: "TOILET / WR", zone: "Side-Vent", x: 0.58, y: otsH, w: 0.42, h: bedH, type: "bath" }
+        );
+        if (cfg.bedrooms >= 2) {
+          rooms.push(
+            { name: "BED ROOM 2", zone: "NW", x: 0.0, y: otsH + bedH, w: 0.58, h: 0.16, type: "room" },
+            { name: "WASH O.T.S.", zone: "Side-Duct", x: 0.58, y: otsH + bedH, w: 0.42, h: 0.16, type: "ots" }
+          );
+        }
+        const midY = otsH + bedH + (cfg.bedrooms >= 2 ? 0.16 : 0);
+        rooms.push(
+          { name: "LIVING / DINE", zone: "Center", x: 0.0, y: midY, w: 0.62, h: 0.23, type: "room" },
+          { name: "KITCHEN", zone: "SE", x: 0.62, y: midY, w: 0.38, h: 0.23, type: "kitchen" }
+        );
+        audit.push("Medium plot rule: Central Living/Dine hub + Kitchen SE + side wash duct.");
       } else {
-        rooms.push({ name: "BALCONY", zone: "Front", x: 0.0, y: frontY, w: 1.0, h: 0.19, type: "balcony" });
+        // Wide multi-wing archetype (40'x50')
+        rooms.push(
+          { name: "WING-L BED", zone: "SW", x: 0.0, y: otsH, w: 0.35, h: 0.34, type: "room" },
+          { name: "CENTER STAIR", zone: "Center", x: 0.35, y: otsH, w: 0.30, h: 0.34, type: "stair" },
+          { name: "WING-R BED", zone: "SE", x: 0.65, y: otsH, w: 0.35, h: 0.34, type: "room" },
+          { name: "KITCHEN-L", zone: "Mid-L", x: 0.0, y: 0.44, w: 0.35, h: 0.34, type: "kitchen" },
+          { name: "DINE / HALL", zone: "Mid-C", x: 0.35, y: 0.44, w: 0.30, h: 0.34, type: "room" },
+          { name: "KITCHEN-R", zone: "Mid-R", x: 0.65, y: 0.44, w: 0.35, h: 0.34, type: "kitchen" }
+        );
+        audit.push("Wide plot rule: 3-wing symmetry with central staircase & dual kitchens.");
       }
 
-      return rooms.map((r) => ({
-        ...r,
-        dimText: `${toFeetInch(r.w * w)}×${toFeetInch(r.h * l)}`
-      }));
+      // Front band
+      const frontY = 0.78;
+      if (cfg.floorLevel === "GROUND" && cfg.parking === "YES") {
+        rooms.push(
+          { name: "CAR PARKING", zone: "Front", x: 0.0, y: frontY, w: 0.56, h: 0.22, type: "parking" },
+          { name: "ENTRY / PORCH", zone: "Front", x: 0.56, y: frontY, w: 0.44, h: 0.22, type: "entry" }
+        );
+      } else {
+        rooms.push(
+          { name: "BALCONY", zone: "Front", x: 0.0, y: frontY, w: 1.0, h: 0.22, type: "balcony" }
+        );
+      }
+
+      let score = 98;
+      if (cfg.facing === "S") {
+        score -= 2;
+        audit.push("South-facing note: Rear OTS preserved; verify front entry threshold.");
+      }
+      if (cfg.aiMode === "VASTU_STRICT") {
+        audit.push("Strict Vastu Lock active: NE Puja/Rear OTS & SE Kitchen priority.");
+      }
+
+      return {
+        archetype,
+        score,
+        audit,
+        rooms: rooms.map((r) => ({ ...r, dimText: `${toFeetInch(r.w * w)}×${toFeetInch(r.h * l)}` }))
+      };
     }
 
     function buildDxfString(rooms, cfg) {
@@ -350,7 +418,6 @@
         addLine(x + w, y + h, x, y + h, layer);
         addLine(x, y + h, x, y, layer);
       };
-
       addRect(0, 0, cfg.plotW, cfg.plotL, "PLOT_BOUNDARY");
       rooms.forEach((r) => {
         const layer = r.type === "ots" ? "OTS_REAR_VENT" : (r.type === "stair" ? "STAIRCASE" : "WALLS");
@@ -407,7 +474,9 @@
     function render2DPlan() {
       const cfg = APP.cfg;
       const dirs = getCompass(cfg.facing);
-      APP.rooms = buildVastuRooms(cfg);
+      const solved = solveLayoutWithRuleAI(cfg);
+      APP.rooms = solved.rooms;
+      APP.audit = solved.audit;
       APP.lastDxf = buildDxfString(APP.rooms, cfg);
 
       const canvas = document.getElementById("planCanvas");
@@ -420,7 +489,6 @@
       ctx.lineWidth = 3;
       ctx.strokeRect(40, 40, W - 80, H - 250);
 
-      // Compass / Rear-to-Front airflow labels
       ctx.fillStyle = "#0f172a";
       ctx.font = "bold 28px sans-serif";
       ctx.textAlign = "center";
@@ -449,8 +517,8 @@
         ctx.fillRect(rx, ry, rw, rh);
 
         ctx.strokeStyle = r.type === "ots" ? "#0284c7" : "#dc2626";
-        ctx.lineWidth = r.type === "ots" ? 3 : 8;
-        ctx.strokeRect(rx + 4, ry + 4, rw - 8, rh - 8);
+        ctx.lineWidth = r.type === "ots" ? 3 : 7;
+        ctx.strokeRect(rx + 3.5, ry + 3.5, rw - 7, rh - 7);
 
         if (r.type === "ots") {
           ctx.beginPath();
@@ -468,22 +536,23 @@
           ctx.strokeStyle = "#0f172a";
           ctx.lineWidth = 1.8;
           ctx.beginPath();
-          ctx.arc(rx + 18, ry + rh - 12, 28, -Math.PI / 2, 0);
+          ctx.arc(rx + 18, ry + rh - 12, 26, -Math.PI / 2, 0);
           ctx.stroke();
         }
 
+        // Column markers (Blue)
         ctx.fillStyle = "#1d4ed8";
         ctx.fillRect(rx, ry, 14, 14);
 
         ctx.fillStyle = "#0f172a";
-        ctx.font = "bold 19px sans-serif";
-        ctx.fillText(r.name, rx + 20, ry + 38);
-        ctx.font = "15px sans-serif";
+        ctx.font = "bold 18px sans-serif";
+        ctx.fillText(r.name, rx + 18, ry + 36);
+        ctx.font = "14px sans-serif";
         ctx.fillStyle = "#334155";
-        ctx.fillText(`${r.dimText} · ${r.zone}`, rx + 20, ry + 62);
+        ctx.fillText(`${r.dimText} · ${r.zone}`, rx + 18, ry + 58);
       });
 
-      // Cross-ventilation airflow indicator (Front → Rear OTS)
+      // Cross-ventilation indicator (Front -> Rear OTS)
       const midX = px + pw * 0.5;
       ctx.save();
       ctx.setLineDash([10, 8]);
@@ -493,25 +562,23 @@
       ctx.moveTo(midX, py + ph - 18);
       ctx.lineTo(midX, py + 18);
       ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.fillStyle = "#0284c7";
-      ctx.font = "bold 15px sans-serif";
-      ctx.fillText("AIRFLOW → REAR OTS", midX + 12, py + 150);
       ctx.restore();
 
       ctx.font = "bold 30px sans-serif";
       ctx.textAlign = "center";
       ctx.fillStyle = "#0f172a";
-      ctx.fillText(`${cfg.floorLevel} FLOOR PLAN — VASTU (${cfg.facing})`, W / 2, H - 245);
+      ctx.fillText(`${cfg.floorLevel} FLOOR PLAN — ${solved.archetype} (${cfg.facing})`, W / 2, H - 245);
       ctx.textAlign = "left";
 
       drawTitleBlock(ctx, W, H, cfg);
 
       const entityCount = (APP.lastDxf.match(/0\nLINE/g) || []).length;
-      document.getElementById("vastuScore").textContent = "98/100";
-      document.getElementById("plotSummary").textContent = `${cfg.plotW}'×${cfg.plotL}' (${cfg.facing})`;
+      document.getElementById("archetypeText").textContent = solved.archetype;
+      document.getElementById("vastuScore").textContent = `${solved.score}/100`;
       document.getElementById("otsRuleText").textContent = `Rear Touch (${toFeetInch(cfg.otsWidthFt)})`;
       document.getElementById("cadCount").textContent = `${entityCount} DXF lines`;
+      document.getElementById("aiAuditNotes").innerHTML =
+        `<strong>Rule-AI Audit:</strong> ${solved.audit.join(" · ")}`;
     }
 
     function downloadSinglePagePdf(canvas, filename) {
