@@ -12,6 +12,9 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Verify index.html exists
+        run: test -f index.html
+
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
@@ -26,25 +29,40 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
 
-      - name: Prepare web assets (www/index.html)
+      - name: Prepare www folder
         run: |
           mkdir -p www
           cp index.html www/index.html
 
-      - name: Initialize Capacitor Android wrapper
+      - name: Setup Capacitor Android
         run: |
-          npm init -y
-          npm install @capacitor/core @capacitor/cli @capacitor/android
-          npx cap init "Vishwakarma" "com.vishwakarma.vastuplan" --web-dir www
+          cat <<'EOF' > package.json
+          {
+            "name": "vishwakarma",
+            "version": "1.0.0",
+            "private": true
+          }
+          EOF
+          npm install --no-audit --no-fund @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+          cat <<'EOF' > capacitor.config.json
+          {
+            "appId": "com.vishwakarma.vastuplan",
+            "appName": "Vishwakarma",
+            "webDir": "www"
+          }
+          EOF
           npx cap add android
           npx cap copy android
 
-      - name: Build Debug APK
+      - name: Enable cleartext/internet & build Debug APK
         working-directory: android
-        run: chmod +x gradlew && ./gradlew assembleDebug
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: vishwakarma-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
