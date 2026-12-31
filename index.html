@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>विश्वकर्मा — Vastu &amp; Structural Plan Generator</title>
+  <title>विश्वकर्मा — Vastu 2D Plan &amp; PDF</title>
   <style>
     :root {
       --bg: #f1f5f9;
@@ -11,7 +11,6 @@
       --ink: #0f172a;
       --muted: #475569;
       --brand: #0f5c4c;
-      --brand-2: #0284c7;
       --gold: #eab308;
       --border: #cbd5e1;
     }
@@ -21,7 +20,7 @@
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Devanagari", sans-serif;
       background: var(--bg);
       color: var(--ink);
-      padding-bottom: 78px;
+      padding-bottom: 40px;
     }
     header {
       background: linear-gradient(135deg, #0f5c4c, #0b3f35);
@@ -34,15 +33,15 @@
       gap: 10px;
     }
     header h1 { margin: 0; font-size: 20px; }
-    header p { margin: 2px 0 0; font-size: 12px; opacity: 0.9; }
+    header p { margin: 2px 0 0; font-size: 12px; opacity: 0.92; }
     .badge {
       background: rgba(255,255,255,0.16);
       padding: 5px 10px;
       border-radius: 999px;
       font-size: 12px;
-      font-weight: 600;
+      font-weight: 700;
     }
-    .container { max-width: 1120px; margin: 16px auto; padding: 0 14px; }
+    .container { max-width: 980px; margin: 16px auto; padding: 0 14px; }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -77,38 +76,25 @@
     }
     button:disabled { opacity: 0.45; cursor: not-allowed; }
     .btn-primary { background: var(--brand); color: #fff; }
-    .btn-accent { background: var(--brand-2); color: #fff; }
+    .btn-accent { background: #0284c7; color: #fff; }
     .btn-gold { background: var(--gold); color: #111827; }
     .btn-light { background: #e2e8f0; color: #0f172a; }
-    .metrics {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-    .metric {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
-    }
-    .metric .k { font-size: 12px; color: var(--muted); }
-    .metric .v { font-size: 20px; font-weight: 800; margin-top: 3px; }
-    .canvas-box {
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      overflow: hidden;
-      background: #fff;
-      margin-bottom: 12px;
-    }
-    canvas { display: block; width: 100%; height: auto; }
-    .notes {
-      background: #f8fafc;
-      border-left: 4px solid var(--brand);
-      padding: 12px 14px;
-      border-radius: 8px;
+    .status-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
       font-size: 13px;
-      line-height: 1.55;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .status-strip strong { color: var(--ink); }
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
     }
     .disclaimer {
       margin-top: 12px;
@@ -116,25 +102,8 @@
       color: var(--muted);
       line-height: 1.5;
     }
-    #autoUpdateBar {
-      display: none;
-      position: fixed;
-      bottom: 12px;
-      left: 12px;
-      right: 12px;
-      z-index: 9999;
-      background: #0f5c4c;
-      color: #fff;
-      padding: 10px 14px;
-      border-radius: 10px;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.25);
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      font-size: 13px;
-    }
     @media print {
-      header, .no-print, #autoUpdateBar { display: none !important; }
+      header, .no-print { display: none !important; }
       body { background: #fff; padding: 0; }
       .card { border: none; box-shadow: none; padding: 0; }
     }
@@ -143,16 +112,28 @@
 <body>
   <header>
     <div>
-      <h1>विश्वकर्मा — Vastu &amp; Structural Plan Studio</h1>
-      <p>Free Testing Mode · Auto-OTS · Column-Grid · Drop/Dummy Beam · PDF Export</p>
+      <h1>विश्वकर्मा — Vastu 2D Plan Studio</h1>
+      <p>Step 1: Single Vastu 2D Plan · CAD (DXF) Data → Instant PDF</p>
     </div>
-    <div class="badge" id="statusBadge">Date: --/--/----</div>
+    <div class="badge" id="dateBadge">Date: --/--/----</div>
   </header>
 
   <main class="container">
     <section class="card no-print">
-      <form id="planForm">
+      <form id="vastuForm">
         <div class="grid-form">
+          <div>
+            <label for="clientName">Client Name</label>
+            <input id="clientName" type="text" value="MR. SHARMA JI" required />
+          </div>
+          <div>
+            <label for="firmName">Firm Name</label>
+            <input id="firmName" type="text" value="M/S GALAXY BUILDING SOLUTION" required />
+          </div>
+          <div>
+            <label for="firmContact">Contact</label>
+            <input id="firmContact" type="text" value="+91-8878488813, 7697663482" required />
+          </div>
           <div>
             <label for="plotW">Plot Width (ft)</label>
             <input id="plotW" type="number" min="15" max="120" value="25" required />
@@ -171,319 +152,324 @@
             </select>
           </div>
           <div>
-            <label for="floors">Floors</label>
-            <select id="floors">
-              <option value="2" selected>Ground + 1st Floor</option>
-              <option value="1">Ground Floor Only</option>
+            <label for="floorLevel">Floor</label>
+            <select id="floorLevel">
+              <option value="GROUND" selected>Ground Floor</option>
+              <option value="FIRST">First Floor</option>
             </select>
           </div>
           <div>
-            <label for="kitchenType">Kitchen Type</label>
-            <select id="kitchenType">
-              <option value="OPEN" selected>OPEN Kitchen (SE)</option>
-              <option value="CLOSED">Closed Kitchen (SE)</option>
+            <label for="bedrooms">Bedrooms</label>
+            <select id="bedrooms">
+              <option value="2" selected>2 Bedrooms</option>
+              <option value="1">1 Bedroom</option>
+              <option value="3">3 Bedrooms</option>
             </select>
           </div>
           <div>
-            <label for="frontBath">Front Bath</label>
-            <select id="frontBath">
-              <option value="NO" selected>नहीं (No)</option>
-              <option value="YES">हाँ (Yes)</option>
+            <label for="parking">Parking / Entry</label>
+            <select id="parking">
+              <option value="YES" selected>Car Parking</option>
+              <option value="NO">Main Entry Only</option>
             </select>
-          </div>
-          <div>
-            <label for="ratePerSqft">Est. Grey Rate (₹/sqft)</label>
-            <input id="ratePerSqft" type="number" min="800" max="3500" value="1150" required />
           </div>
         </div>
 
         <div class="actions">
           <button type="submit" class="btn-primary">Submit Information</button>
-          <button type="button" id="generateDrawingBtn" class="btn-accent" disabled>Generate Drawing</button>
-          <button type="button" id="downloadPdfBtn" class="btn-gold" disabled>Download PDF</button>
-          <button type="button" id="groundPngBtn" class="btn-light" disabled>Ground PNG</button>
-          <button type="button" id="firstPngBtn" class="btn-light" disabled>1st Floor PNG</button>
-          <button type="button" id="rotateBtn" class="btn-light" disabled>Rotate 90°</button>
-          <button type="button" id="resetBtn" class="btn-light">Reset to Vastu</button>
+          <button type="button" id="generatePlanBtn" class="btn-accent" disabled>Generate 2D Plan &amp; PDF</button>
+          <button type="button" id="downloadDxfBtn" class="btn-light" disabled>Download CAD (.dxf)</button>
+          <button type="button" id="printBtn" class="btn-gold" disabled>Print / Save PDF</button>
         </div>
       </form>
     </section>
 
-    <section class="metrics">
-      <div class="metric">
-        <div class="k">Vastu &amp; Grid Score</div>
-        <div class="v" id="scoreVal">100 / 100</div>
+    <section class="card" id="planCard" style="display:none;">
+      <div class="status-strip">
+        <span>Vastu Score: <strong id="vastuScore">96/100</strong></span>
+        <span>Plot: <strong id="plotSummary">25'×50' (N)</strong></span>
+        <span>CAD Entities: <strong id="cadCount">0</strong></span>
       </div>
-      <div class="metric">
-        <div class="k">Drop / Dummy Beam</div>
-        <div class="v" id="beamVal">7 / 1</div>
-      </div>
-      <div class="metric">
-        <div class="k">Est. Grey Cost</div>
-        <div class="v" id="costVal">₹28.8L</div>
-      </div>
-    </section>
-
-    <section class="card" id="drawingSection">
-      <div id="drawingWrapper" style="display:none;">
-        <div class="canvas-box">
-          <canvas id="groundCanvas" width="1200" height="780"></canvas>
-        </div>
-        <div class="canvas-box" id="firstFloorBox">
-          <canvas id="firstCanvas" width="1200" height="780"></canvas>
-        </div>
-      </div>
-
-      <div class="notes" id="civilNotes">
-        <strong>वास्तु, ऑटो-OTS और सिविल नोट्स:</strong>
-        <ul style="margin:6px 0 0 18px;">
-          <li>पहले ऊपर फ़ॉर्म भरकर <strong>Submit Information</strong> दबाएँ, फिर <strong>Generate Drawing</strong> से नक्शा व PDF तैयार करें।</li>
-          <li>Auto-OTS व प्लंबिंग शाफ़्ट कॉलम-ग्रिड के अनुसार स्वतः एडजस्ट होते हैं।</li>
-        </ul>
-      </div>
-
+      <canvas id="planCanvas" width="1240" height="1754"></canvas>
       <div class="disclaimer">
-        Disclaimer: यह प्रारंभिक वास्तु एवं प्लानिंग प्रोटोटाइप है। अंतिम सरिया (Bar Bending Schedule), कंक्रीट ग्रेड, सेटबैक और नगर-नियम स्वीकृति के लिए निर्माण से पहले लाइसेंस प्राप्त सिविल/स्ट्रक्चरल इंजीनियर से सत्यापन करें।
+        Disclaimer: यह प्रारंभिक वास्तु 2D प्लान प्रोटोटाइप है। अंतिम स्ट्रक्चरल कॉलम, फ़ुटिंग, सरिया और नगर-नियम स्वीकृति के लिए निर्माण से पहले लाइसेंस प्राप्त इंजीनियर से सत्यापन करें।
       </div>
     </section>
   </main>
 
-  <div id="autoUpdateBar">
-    <span id="autoUpdateText">नया वर्शन उपलब्ध है।</span>
-    <div style="display:flex;gap:8px;">
-      <button type="button" id="reloadAppBtn" style="background:#fff;color:#0f5c4c;padding:6px 10px;border-radius:6px;">अभी अपडेट करें</button>
-      <a href="https://github.com/easywaystechno-471/Vishwakarma/releases/latest" target="_blank" rel="noopener" style="background:#eab308;color:#111827;text-decoration:none;padding:6px 10px;border-radius:6px;font-weight:700;">APK</a>
-    </div>
-  </div>
-
   <script>
-    const VK = {
+    const APP = {
       submitted: false,
-      rotation: 0,
       cfg: {
+        client: "MR. SHARMA JI",
+        firm: "M/S GALAXY BUILDING SOLUTION",
+        contact: "+91-8878488813, 7697663482",
         plotW: 25,
         plotL: 50,
         facing: "N",
-        floors: 2,
-        kitchenType: "OPEN",
-        frontBath: "NO",
-        ratePerSqft: 1150,
-        beamDrop: 7,
-        beamDummy: 1,
-        score: 100,
-        costText: "₹28.8L"
+        floorLevel: "GROUND",
+        bedrooms: 2,
+        parking: "YES"
       },
-      groundRooms: [
-        { name: "Puja", size: "6'×6'", zone: "NE", x: 0.00, y: 0.00, w: 0.24, h: 0.20 },
-        { name: "Drawing Room", size: "11'×13'", zone: "N/E", x: 0.24, y: 0.00, w: 0.40, h: 0.26 },
-        { name: "Kitchen", size: "10'×10'", zone: "SE", x: 0.64, y: 0.00, w: 0.36, h: 0.26 },
-        { name: "Master Bedroom", size: "11'×13'", zone: "SW", x: 0.00, y: 0.26, w: 0.36, h: 0.34 },
-        { name: "Guest Room", size: "11'×11'", zone: "NW", x: 0.36, y: 0.26, w: 0.32, h: 0.30 },
-        { name: "Car Parking", size: "11'×16'", zone: "Front/S", x: 0.68, y: 0.26, w: 0.32, h: 0.38 },
-        { name: "Staircase", size: "3.5' Wide", zone: "Mid/S", x: 0.36, y: 0.56, w: 0.32, h: 0.24, isStair: true },
-        { name: "Auto-OTS / Shaft", size: "4'×4'", zone: "NE/Side", x: 0.00, y: 0.60, w: 0.36, h: 0.20, isOts: true }
-      ],
-      firstRooms: [
-        { name: "Balcony / Terrace", size: "6'×12'", zone: "N/E", x: 0.00, y: 0.00, w: 0.34, h: 0.20 },
-        { name: "Family Lounge", size: "12'×14'", zone: "Center", x: 0.34, y: 0.00, w: 0.36, h: 0.28 },
-        { name: "Pantry / Study", size: "8'×10'", zone: "SE", x: 0.70, y: 0.00, w: 0.30, h: 0.26 },
-        { name: "Bedroom 2", size: "12'×13'", zone: "SW", x: 0.00, y: 0.20, w: 0.34, h: 0.36 },
-        { name: "Bedroom 3", size: "11'×12'", zone: "NW", x: 0.34, y: 0.28, w: 0.36, h: 0.30 },
-        { name: "Sit-out Deck", size: "10'×12'", zone: "Front/S", x: 0.70, y: 0.26, w: 0.30, h: 0.38 },
-        { name: "Staircase Landing", size: "3.5' Wide", zone: "Mid/S", x: 0.34, y: 0.58, w: 0.36, h: 0.22, isStair: true },
-        { name: "Auto-OTS / Shaft", size: "4'×4'", zone: "Aligned", x: 0.00, y: 0.56, w: 0.34, h: 0.24, isOts: true }
-      ]
+      rooms: [],
+      lastDxf: ""
     };
 
     function formatDDMMYYYY(d = new Date()) {
-      const dd = String(d.getDate()).padStart(2, "0");
-      const mm = String(d.getMonth() + 1).padStart(2, "0");
-      const yyyy = d.getFullYear();
-      return `${dd}-${mm}-${yyyy}`;
+      return `${String(d.getDate()).padStart(2, "0")}-${String(d.getMonth() + 1).padStart(2, "0")}-${d.getFullYear()}`;
     }
 
-    function computeMetrics() {
-      const area = VK.cfg.plotW * VK.cfg.plotL * VK.cfg.floors;
-      const rawCost = area * 0.76 * VK.cfg.ratePerSqft;
-      const lakhs = (rawCost / 100000).toFixed(1);
-      VK.cfg.costText = `₹${lakhs}L`;
-
-      let score = 100;
-      if (VK.cfg.frontBath === "YES") score -= 6;
-      if (VK.cfg.kitchenType === "CLOSED") score -= 2;
-      VK.cfg.score = Math.max(75, score);
-
-      const spanFactor = Math.max(1, Math.round(VK.cfg.plotW / 12));
-      VK.cfg.beamDrop = 4 + spanFactor * VK.cfg.floors;
-      VK.cfg.beamDummy = VK.cfg.kitchenType === "OPEN" ? 1 : 0;
-
-      document.getElementById("scoreVal").textContent = `${VK.cfg.score} / 100`;
-      document.getElementById("beamVal").textContent = `${VK.cfg.beamDrop} / ${VK.cfg.beamDummy}`;
-      document.getElementById("costVal").textContent = VK.cfg.costText;
-      document.getElementById("statusBadge").textContent = `Date: ${formatDDMMYYYY()}`;
+    function toFeetInch(ftVal) {
+      const totalIn = Math.round(ftVal * 12);
+      const ft = Math.floor(totalIn / 12);
+      const inch = totalIn % 12;
+      return inch === 0 ? `${ft}'` : `${ft}'-${inch}"`;
     }
 
-    function transformCoord(x, y, w, h, rot) {
-      if (rot === 90) return { x: 1 - y - h, y: x, w: h, h: w };
-      if (rot === 180) return { x: 1 - x - w, y: 1 - y - h, w, h };
-      if (rot === 270) return { x: y, y: 1 - x - w, w: h, h: w };
-      return { x, y, w, h };
+    function getCompass(facing) {
+      const map = {
+        N: { top: "N", bottom: "S", left: "W", right: "E" },
+        S: { top: "S", bottom: "N", left: "E", right: "W" },
+        E: { top: "E", bottom: "W", left: "N", right: "S" },
+        W: { top: "W", bottom: "E", left: "S", right: "N" }
+      };
+      return map[facing] || map.N;
     }
 
-    function drawFloorCAD(canvasId, title, rooms) {
-      const canvas = document.getElementById(canvasId);
+    // Vastu-aligned room placement in normalized plot coordinates (0..1)
+    function buildVastuRooms(cfg) {
+      const w = cfg.plotW;
+      const l = cfg.plotL;
+      const rooms = [
+        { name: "PUJA", zone: "NE", x: 0.0, y: 0.0, w: 0.24, h: 0.16, type: "puja" },
+        { name: cfg.floorLevel === "GROUND" ? "DRAWING / HALL" : "LIVING LOUNGE", zone: "N/E", x: 0.24, y: 0.0, w: 0.44, h: 0.24, type: "room" },
+        { name: "KITCHEN", zone: "SE", x: 0.68, y: 0.0, w: 0.32, h: 0.24, type: "kitchen" },
+        { name: "MASTER BED", zone: "SW", x: 0.0, y: 0.24, w: 0.42, h: 0.32, type: "room" },
+        { name: "AUTO O.T.S.", zone: "Center/E", x: 0.42, y: 0.24, w: 0.20, h: 0.16, type: "ots" },
+        { name: "STAIRCASE", zone: "S/Mid", x: 0.62, y: 0.24, w: 0.38, h: 0.32, type: "stair" }
+      ];
+
+      if (cfg.bedrooms >= 2) {
+        rooms.push({ name: "BED ROOM 2", zone: "NW", x: 0.0, y: 0.56, w: 0.42, h: 0.24, type: "room" });
+      }
+      if (cfg.bedrooms >= 3) {
+        rooms.push({ name: "BED ROOM 3", zone: "W/Mid", x: 0.42, y: 0.40, w: 0.20, h: 0.40, type: "room" });
+      }
+      if (cfg.floorLevel === "GROUND" && cfg.parking === "YES") {
+        rooms.push({ name: "CAR PARKING", zone: "Front", x: 0.0, y: 0.80, w: 0.62, h: 0.20, type: "parking" });
+        rooms.push({ name: "MAIN ENTRY", zone: "Front", x: 0.62, y: 0.80, w: 0.38, h: 0.20, type: "entry" });
+      } else {
+        rooms.push({ name: "BALCONY", zone: "Front", x: 0.0, y: 0.80, w: 1.0, h: 0.20, type: "balcony" });
+      }
+
+      // Mirror vertically if South-facing so front entry sits at the bottom
+      if (cfg.facing === "S") {
+        rooms.forEach((r) => { r.y = 1 - r.y - r.h; });
+      }
+
+      return rooms.map((r) => ({
+        ...r,
+        dimText: `${toFeetInch(r.w * w)}×${toFeetInch(r.h * l)}`
+      }));
+    }
+
+    // Backend-style CAD (ASCII DXF) generation from rooms
+    function buildDxfString(rooms, cfg) {
+      let dxf = "0\nSECTION\n2\nENTITIES\n";
+      const addLine = (x1, y1, x2, y2, layer) => {
+        dxf += `0\nLINE\n8\n${layer}\n10\n${x1.toFixed(2)}\n20\n${y1.toFixed(2)}\n11\n${x2.toFixed(2)}\n21\n${y2.toFixed(2)}\n`;
+      };
+      const addRect = (x, y, w, h, layer) => {
+        addLine(x, y, x + w, y, layer);
+        addLine(x + w, y, x + w, y + h, layer);
+        addLine(x + w, y + h, x, y + h, layer);
+        addLine(x, y + h, x, y, layer);
+      };
+
+      addRect(0, 0, cfg.plotW, cfg.plotL, "PLOT_BOUNDARY");
+      rooms.forEach((r) => {
+        const layer = r.type === "ots" ? "OTS_SHAFT" : (r.type === "stair" ? "STAIRCASE" : "WALLS");
+        addRect(r.x * cfg.plotW, r.y * cfg.plotL, r.w * cfg.plotW, r.h * cfg.plotL, layer);
+      });
+      dxf += "0\nENDSEC\n0\nEOF\n";
+      return dxf;
+    }
+
+    function drawHexLogo(ctx, cx, cy, r) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.fillStyle = "#eab308";
+      ctx.beginPath();
+      for (let i = 0; i < 6; i++) {
+        const a = (Math.PI / 3) * i - Math.PI / 6;
+        const x = Math.cos(a) * r;
+        const y = Math.sin(a) * r;
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawTitleBlock(ctx, W, H, cfg) {
+      const y0 = H - 210;
+      ctx.strokeStyle = "#0f172a";
+      ctx.lineWidth = 3;
+      ctx.strokeRect(40, y0, W - 80, 170);
+      ctx.beginPath();
+      ctx.moveTo(450, y0); ctx.lineTo(450, H - 40);
+      ctx.moveTo(W - 230, y0); ctx.lineTo(W - 230, H - 40);
+      ctx.stroke();
+
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "bold 19px sans-serif";
+      ctx.fillText("PROPOSED VASTU 2D PLAN", 62, y0 + 40);
+      ctx.font = "bold 22px sans-serif";
+      ctx.fillText(cfg.client.toUpperCase(), 62, y0 + 88);
+      ctx.font = "14px sans-serif";
+      ctx.fillText(`${cfg.floorLevel} FLOOR · ${formatDDMMYYYY()}`, 62, y0 + 132);
+
+      ctx.font = "bold 20px sans-serif";
+      ctx.fillText(cfg.firm.toUpperCase(), 470, y0 + 66);
+      ctx.font = "italic 14px sans-serif";
+      ctx.fillText("'The Total Solution For All Your Building Needs'", 470, y0 + 96);
+      ctx.font = "15px sans-serif";
+      ctx.fillText(`Cont. ${cfg.contact}`, 470, y0 + 132);
+
+      drawHexLogo(ctx, W - 135, y0 + 85, 52);
+    }
+
+    function render2DPlan() {
+      const cfg = APP.cfg;
+      const dirs = getCompass(cfg.facing);
+      APP.rooms = buildVastuRooms(cfg);
+      APP.lastDxf = buildDxfString(APP.rooms, cfg);
+
+      const canvas = document.getElementById("planCanvas");
       const ctx = canvas.getContext("2d");
       const W = canvas.width, H = canvas.height;
-      ctx.clearRect(0, 0, W, H);
-
-      // Header bar
-      ctx.fillStyle = "#0f5c4c";
-      ctx.fillRect(0, 0, W, 62);
       ctx.fillStyle = "#ffffff";
-      ctx.font = "bold 21px sans-serif";
-      ctx.fillText(`विश्वकर्मा — ${title} | Plot ${VK.cfg.plotW}'×${VK.cfg.plotL}' | Facing ${VK.cfg.facing}`, 22, 39);
-      ctx.font = "14px sans-serif";
-      ctx.fillText(`Date: ${formatDDMMYYYY()} | Beam: ${VK.cfg.beamDrop}/${VK.cfg.beamDummy} | Est: ${VK.cfg.costText}`, W - 445, 39);
+      ctx.fillRect(0, 0, W, H);
 
-      // Plot border
-      const pad = 34, topY = 88;
-      const pw = W - pad * 2, ph = H - topY - 46;
       ctx.strokeStyle = "#0f172a";
-      ctx.lineWidth = 4;
-      ctx.strokeRect(pad, topY, pw, ph);
+      ctx.lineWidth = 3;
+      ctx.strokeRect(40, 40, W - 80, H - 250);
 
-      // Column grid lines
-      ctx.save();
-      ctx.setLineDash([6, 6]);
-      ctx.strokeStyle = "#cbd5e1";
-      ctx.lineWidth = 1;
-      for (let i = 1; i <= 3; i++) {
-        const gx = pad + (pw * i) / 4;
-        ctx.beginPath(); ctx.moveTo(gx, topY); ctx.lineTo(gx, topY + ph); ctx.stroke();
-      }
-      for (let j = 1; j <= 4; j++) {
-        const gy = topY + (ph * j) / 5;
-        ctx.beginPath(); ctx.moveTo(pad, gy); ctx.lineTo(pad + pw, gy); ctx.stroke();
-      }
-      ctx.restore();
+      // Directions
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "bold 32px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(dirs.top, W / 2, 110);
+      ctx.fillText(dirs.left, 85, 860);
+      ctx.fillText(dirs.right, W - 85, 860);
+      ctx.fillText(dirs.bottom, W / 2, H - 295);
+      ctx.textAlign = "left";
 
-      // Rooms
-      rooms.forEach((r) => {
-        const tr = transformCoord(r.x, r.y, r.w, r.h, VK.rotation);
-        const rx = pad + tr.x * pw;
-        const ry = topY + tr.y * ph;
-        const rw = tr.w * pw;
-        const rh = tr.h * ph;
+      const px = 190, py = 190, pw = W - 380, ph = 1150;
+      ctx.strokeStyle = "#0f172a";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(px, py, pw, ph);
 
-        ctx.fillStyle = r.isOts ? "#e0f2fe" : (r.isStair ? "#fef3c7" : "#f8fafc");
+      // Dimensions
+      ctx.font = "bold 22px sans-serif";
+      ctx.fillText(`${cfg.plotW}'`, px + pw / 2 - 14, py - 16);
+      ctx.fillText(`${cfg.plotL}'`, px + pw + 18, py + ph / 2);
+
+      // Rooms with red masonry borders
+      APP.rooms.forEach((r) => {
+        const rx = px + r.x * pw;
+        const ry = py + r.y * ph;
+        const rw = r.w * pw;
+        const rh = r.h * ph;
+
+        ctx.fillStyle = r.type === "ots" ? "#e0f2fe" : (r.type === "stair" ? "#fef3c7" : "#ffffff");
         ctx.fillRect(rx, ry, rw, rh);
 
-        ctx.strokeStyle = r.isOts ? "#0284c7" : "#0f172a";
-        ctx.lineWidth = r.isOts ? 2.5 : 3.5;
-        ctx.strokeRect(rx, ry, rw, rh);
+        ctx.strokeStyle = r.type === "ots" ? "#0284c7" : "#dc2626";
+        ctx.lineWidth = r.type === "ots" ? 2.5 : 8;
+        ctx.strokeRect(rx + 4, ry + 4, rw - 8, rh - 8);
 
-        if (r.isStair) {
-          ctx.strokeStyle = "#92400e";
-          ctx.lineWidth = 1.5;
-          const steps = 8;
-          for (let s = 1; s < steps; s++) {
-            const sy = ry + (rh * s) / steps;
-            ctx.beginPath(); ctx.moveTo(rx + 6, sy); ctx.lineTo(rx + rw - 6, sy); ctx.stroke();
-          }
-        } else if (!r.isOts && rw > 110 && rh > 90) {
+        if (r.type === "ots") {
           ctx.beginPath();
-          ctx.strokeStyle = "#64748b";
+          ctx.moveTo(rx + 6, ry + 6); ctx.lineTo(rx + rw - 6, ry + rh - 6);
+          ctx.moveTo(rx + rw - 6, ry + 6); ctx.lineTo(rx + 6, ry + rh - 6);
+          ctx.stroke();
+        } else if (r.type === "stair") {
+          ctx.strokeStyle = "#0f172a";
           ctx.lineWidth = 1.5;
-          ctx.arc(rx + 18, ry + rh - 6, 28, -Math.PI / 2, 0);
+          for (let i = 1; i < 9; i++) {
+            const sy = ry + (rh * i) / 9;
+            ctx.beginPath(); ctx.moveTo(rx + 12, sy); ctx.lineTo(rx + rw - 12, sy); ctx.stroke();
+          }
+        } else {
+          // Door swing arc
+          ctx.strokeStyle = "#0f172a";
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.arc(rx + 18, ry + rh - 12, 34, -Math.PI / 2, 0);
           ctx.stroke();
         }
 
-        // Column markers at corners
-        ctx.fillStyle = "#0f5c4c";
-        [[rx, ry], [rx + rw, ry], [rx, ry + rh], [rx + rw, ry + rh]].forEach(([cx, cy]) => {
-          ctx.fillRect(cx - 5, cy - 5, 10, 10);
-        });
+        // Column reference markers
+        ctx.fillStyle = "#1d4ed8";
+        ctx.fillRect(rx, ry, 14, 14);
 
         ctx.fillStyle = "#0f172a";
-        ctx.font = "bold 18px sans-serif";
-        ctx.fillText(r.name, rx + 14, ry + 30);
-        ctx.fillStyle = "#475569";
-        ctx.font = "14px sans-serif";
-        ctx.fillText(`${r.size} · Zone: ${r.zone}`, rx + 14, ry + 54);
+        ctx.font = "bold 20px sans-serif";
+        ctx.fillText(r.name, rx + 22, ry + 42);
+        ctx.font = "16px sans-serif";
+        ctx.fillStyle = "#334155";
+        ctx.fillText(`${r.dimText} · ${r.zone}`, rx + 22, ry + 68);
       });
 
-      // Footer
-      ctx.fillStyle = "#334155";
-      ctx.font = "13px sans-serif";
-      ctx.fillText(`Rotation: ${VK.rotation}° | Kitchen: ${VK.cfg.kitchenType} | Front Bath: ${VK.cfg.frontBath}`, pad, H - 16);
+      ctx.font = "bold 30px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#0f172a";
+      ctx.fillText(`${cfg.floorLevel} FLOOR PLAN — VASTU (${cfg.facing})`, W / 2, H - 245);
+      ctx.textAlign = "left";
+
+      drawTitleBlock(ctx, W, H, cfg);
+
+      const entityCount = (APP.lastDxf.match(/0\nLINE/g) || []).length;
+      document.getElementById("vastuScore").textContent = "96/100";
+      document.getElementById("plotSummary").textContent = `${cfg.plotW}'×${cfg.plotL}' (${cfg.facing})`;
+      document.getElementById("cadCount").textContent = `${entityCount} DXF lines`;
+      document.getElementById("planCard").style.display = "block";
     }
 
-    function downloadCanvasPng(canvasId, filename) {
-      const canvas = document.getElementById(canvasId);
-      const a = document.createElement("a");
-      a.href = canvas.toDataURL("image/png");
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-    }
+    function downloadSinglePagePdf(canvas, filename) {
+      const base64 = canvas.toDataURL("image/jpeg", 0.92).split(",")[1];
+      const bin = atob(base64);
+      const jpg = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) jpg[i] = bin.charCodeAt(i);
 
-    function buildPdfFromCanvases(canvases, filename) {
-      const encoder = new TextEncoder();
-      const chunks = [];
-      let offset = 0;
+      const enc = new TextEncoder();
+      const parts = [];
+      let pos = 0;
       const offsets = [0];
+      const addStr = (s) => { const b = enc.encode(s); parts.push(b); pos += b.length; };
+      const addBytes = (b) => { parts.push(b); pos += b.length; };
 
-      const pushStr = (s) => { const b = encoder.encode(s); chunks.push(b); offset += b.length; };
-      const pushBytes = (b) => { chunks.push(b); offset += b.length; };
+      const streamCmd = "q 595 0 0 842 0 0 cm /Im0 Do Q\n";
+      addStr("%PDF-1.4\n");
 
-      pushStr("%PDF-1.4\n");
-      const totalObjs = 2 + canvases.length * 3;
-      const pagesKids = [];
-      const objDefs = [];
+      const writeObj = (id, fn) => { offsets[id] = pos; fn(); };
+      writeObj(1, () => addStr("1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n"));
+      writeObj(2, () => addStr("2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n"));
+      writeObj(3, () => addStr("3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>\nendobj\n"));
+      writeObj(4, () => {
+        addStr(`4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${canvas.width} /Height ${canvas.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>\nstream\n`);
+        addBytes(jpg);
+        addStr("\nendstream\nendobj\n");
+      });
+      writeObj(5, () => addStr(`5 0 obj\n<< /Length ${streamCmd.length} >>\nstream\n${streamCmd}endstream\nendobj\n`));
 
-      for (let i = 0; i < canvases.length; i++) {
-        const dataUrl = canvases[i].toDataURL("image/jpeg", 0.92);
-        const base64 = dataUrl.split(",")[1];
-        const bin = atob(base64);
-        const jpg = new Uint8Array(bin.length);
-        for (let j = 0; j < bin.length; j++) jpg[j] = bin.charCodeAt(j);
+      const xref = pos;
+      addStr("xref\n0 6\n0000000000 65535 f \n");
+      for (let i = 1; i <= 5; i++) addStr(`${String(offsets[i]).padStart(10, "0")} 00000 n \n`);
+      addStr(`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`);
 
-        const imgId = 3 + i * 3;
-        const contentId = imgId + 1;
-        const pageId = imgId + 2;
-        pagesKids.push(`${pageId} 0 R`);
-
-        const streamCmd = `q 555 0 0 361 20 240 cm /Im${i} Do Q\n`;
-        objDefs.push({
-          id: imgId,
-          header: `${imgId} 0 obj\n<< /Type /XObject /Subtype /Image /Width ${canvases[i].width} /Height ${canvases[i].height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>\nstream\n`,
-          body: jpg,
-          footer: `\nendstream\nendobj\n`
-        });
-        objDefs.push({ id: contentId, text: `${contentId} 0 obj\n<< /Length ${streamCmd.length} >>\nstream\n${streamCmd}endstream\nendobj\n` });
-        objDefs.push({ id: pageId, text: `${pageId} 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /Im${i} ${imgId} 0 R >> >> /Contents ${contentId} 0 R >>\nendobj\n` });
-      }
-
-      objDefs.sort((a, b) => a.id - b.id);
-      const writeObj = (id, fn) => { offsets[id] = offset; fn(); };
-
-      writeObj(1, () => pushStr("1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n"));
-      writeObj(2, () => pushStr(`2 0 obj\n<< /Type /Pages /Kids [${pagesKids.join(" ")}] /Count ${canvases.length} >>\nendobj\n`));
-
-      for (const d of objDefs) {
-        writeObj(d.id, () => {
-          if (d.body) { pushStr(d.header); pushBytes(d.body); pushStr(d.footer); }
-          else { pushStr(d.text); }
-        });
-      }
-
-      const xrefStart = offset;
-      pushStr(`xref\n0 ${totalObjs + 1}\n0000000000 65535 f \n`);
-      for (let i = 1; i <= totalObjs; i++) pushStr(`${String(offsets[i]).padStart(10, "0")} 00000 n \n`);
-      pushStr(`trailer\n<< /Size ${totalObjs + 1} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF`);
-
-      const blob = new Blob(chunks, { type: "application/pdf" });
+      const blob = new Blob(parts, { type: "application/pdf" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
@@ -494,117 +480,59 @@
       setTimeout(() => URL.revokeObjectURL(url), 4000);
     }
 
-    function renderDrawings() {
-      document.getElementById("drawingWrapper").style.display = "block";
-      drawFloorCAD("groundCanvas", "Ground Floor", VK.groundRooms);
-
-      const firstBox = document.getElementById("firstFloorBox");
-      if (VK.cfg.floors >= 2) {
-        firstBox.style.display = "block";
-        drawFloorCAD("firstCanvas", "1st Floor", VK.firstRooms);
-      } else {
-        firstBox.style.display = "none";
-      }
-
-      document.getElementById("civilNotes").innerHTML = `
-        <strong>वास्तु, ऑटो-OTS और सिविल नोट्स:</strong>
-        <ul style="margin:6px 0 0 18px;">
-          <li>Plot ${VK.cfg.plotW}'×${VK.cfg.plotL}' (${VK.cfg.facing} Facing) के अनुसार Auto-OTS व कॉलम-ग्रिड तैयार है।</li>
-          <li>Kitchen: <strong>${VK.cfg.kitchenType}</strong> · Front Bath: <strong>${VK.cfg.frontBath}</strong> · Beam: <strong>${VK.cfg.beamDrop}/${VK.cfg.beamDummy}</strong>।</li>
-          <li>अपडेटेड तारीख: <strong>${formatDDMMYYYY()}</strong>।</li>
-        </ul>
-      `;
+    function downloadTextFile(content, filename, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
     }
 
-    function setDrawingButtonsEnabled(enabled) {
-      ["generateDrawingBtn", "downloadPdfBtn", "groundPngBtn", "firstPngBtn", "rotateBtn"].forEach((id) => {
-        document.getElementById(id).disabled = !enabled;
-      });
-    }
-
-    document.getElementById("planForm").addEventListener("submit", (e) => {
+    document.getElementById("vastuForm").addEventListener("submit", (e) => {
       e.preventDefault();
-      VK.cfg.plotW = Number(document.getElementById("plotW").value) || 25;
-      VK.cfg.plotL = Number(document.getElementById("plotL").value) || 50;
-      VK.cfg.facing = document.getElementById("facing").value;
-      VK.cfg.floors = Number(document.getElementById("floors").value) || 2;
-      VK.cfg.kitchenType = document.getElementById("kitchenType").value;
-      VK.cfg.frontBath = document.getElementById("frontBath").value;
-      VK.cfg.ratePerSqft = Number(document.getElementById("ratePerSqft").value) || 1150;
-      VK.submitted = true;
-      computeMetrics();
-      setDrawingButtonsEnabled(true);
-      renderDrawings();
+      APP.cfg = {
+        client: document.getElementById("clientName").value.trim() || "CLIENT",
+        firm: document.getElementById("firmName").value.trim() || "M/S GALAXY BUILDING SOLUTION",
+        contact: document.getElementById("firmContact").value.trim(),
+        plotW: Number(document.getElementById("plotW").value) || 25,
+        plotL: Number(document.getElementById("plotL").value) || 50,
+        facing: document.getElementById("facing").value,
+        floorLevel: document.getElementById("floorLevel").value,
+        bedrooms: Number(document.getElementById("bedrooms").value) || 2,
+        parking: document.getElementById("parking").value
+      };
+      APP.submitted = true;
+      ["generatePlanBtn", "downloadDxfBtn", "printBtn"].forEach((id) => {
+        document.getElementById(id).disabled = false;
+      });
+      render2DPlan();
     });
 
-    document.getElementById("generateDrawingBtn").addEventListener("click", () => {
-      if (!VK.submitted) return;
-      renderDrawings();
+    document.getElementById("generatePlanBtn").addEventListener("click", () => {
+      if (!APP.submitted) return;
+      render2DPlan();
+      downloadSinglePagePdf(
+        document.getElementById("planCanvas"),
+        `Vishwakarma-2D-${APP.cfg.plotW}x${APP.cfg.plotL}-${formatDDMMYYYY()}.pdf`
+      );
     });
 
-    document.getElementById("downloadPdfBtn").addEventListener("click", () => {
-      if (!VK.submitted) return;
-      renderDrawings();
-      const pages = [document.getElementById("groundCanvas")];
-      if (VK.cfg.floors >= 2) pages.push(document.getElementById("firstCanvas"));
-      buildPdfFromCanvases(pages, `Vishwakarma-${VK.cfg.plotW}x${VK.cfg.plotL}-${formatDDMMYYYY()}.pdf`);
+    document.getElementById("downloadDxfBtn").addEventListener("click", () => {
+      if (!APP.submitted || !APP.lastDxf) return;
+      downloadTextFile(APP.lastDxf, `Vishwakarma-${APP.cfg.plotW}x${APP.cfg.plotL}.dxf`, "application/dxf");
     });
 
-    document.getElementById("groundPngBtn").addEventListener("click", () => {
-      downloadCanvasPng("groundCanvas", `Vishwakarma-Ground-${formatDDMMYYYY()}.png`);
+    document.getElementById("printBtn").addEventListener("click", () => {
+      if (!APP.submitted) return;
+      render2DPlan();
+      window.print();
     });
 
-    document.getElementById("firstPngBtn").addEventListener("click", () => {
-      downloadCanvasPng("firstCanvas", `Vishwakarma-1stFloor-${formatDDMMYYYY()}.png`);
-    });
-
-    document.getElementById("rotateBtn").addEventListener("click", () => {
-      VK.rotation = (VK.rotation + 90) % 360;
-      renderDrawings();
-    });
-
-    document.getElementById("resetBtn").addEventListener("click", () => {
-      document.getElementById("plotW").value = 25;
-      document.getElementById("plotL").value = 50;
-      document.getElementById("facing").value = "N";
-      document.getElementById("floors").value = "2";
-      document.getElementById("kitchenType").value = "OPEN";
-      document.getElementById("frontBath").value = "NO";
-      document.getElementById("ratePerSqft").value = 1150;
-      VK.rotation = 0;
-      VK.submitted = false;
-      computeMetrics();
-      setDrawingButtonsEnabled(false);
-      document.getElementById("drawingWrapper").style.display = "none";
-    });
-
-    // Auto-update check via version.json
-    (async function checkAutoUpdate() {
-      const VERSION_URL = "https://easywaystechno-471.github.io/Vishwakarma/version.json";
-      const KEY = "vk_build_id";
-      try {
-        const res = await fetch(`${VERSION_URL}?t=${Date.now()}`, { cache: "no-store" });
-        if (!res.ok) return;
-        const data = await res.json();
-        const remoteId = String(data.buildId || data.version || "");
-        if (!remoteId) return;
-        const localId = localStorage.getItem(KEY);
-        if (!localId) { localStorage.setItem(KEY, remoteId); return; }
-        if (localId !== remoteId) {
-          const bar = document.getElementById("autoUpdateBar");
-          document.getElementById("autoUpdateText").textContent = `नया अपडेट तैयार है (Build: ${remoteId})`;
-          bar.style.display = "flex";
-          document.getElementById("reloadAppBtn").onclick = () => {
-            localStorage.setItem(KEY, remoteId);
-            const url = new URL(window.location.href);
-            url.searchParams.set("v", remoteId);
-            window.location.replace(url.toString());
-          };
-        }
-      } catch (_) {}
-    })();
-
-    computeMetrics();
+    document.getElementById("dateBadge").textContent = `Date: ${formatDDMMYYYY()}`;
   </script>
 </body>
 </html>
