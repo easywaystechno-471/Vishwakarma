@@ -3,142 +3,139 @@ name: Build Vishwakarma Android APK
 on:
   push:
     branches: ["main"]
+    paths:
+      - "index.html"
+      - "version.json"
+      - "assets/vishwakarma-icon.png"
+      - ".github/workflows/build-apk.yml"
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build-apk:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Check index.html
-        run: test -f index.html
-
-      - name: Setup Java 17
-        uses: actions/setup-java@v5
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
         with:
-          distribution: "temurin"
+          distribution: temurin
           java-version: "17"
 
-      - name: Install Android SDK manually
+      - name: Install Android SDK (command-line tools)
         run: |
           set -e
-          export ANDROID_HOME=$HOME/android-sdk
-          export ANDROID_SDK_ROOT=$ANDROID_HOME
-          mkdir -p $ANDROID_HOME/cmdline-tools
+          ANDROID_HOME="$HOME/android-sdk"
+          mkdir -p "$ANDROID_HOME/cmdline-tools"
           curl -fsSL https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -o cmdline-tools.zip
-          unzip -q cmdline-tools.zip -d $ANDROID_HOME/cmdline-tools
-          mv $ANDROID_HOME/cmdline-tools/cmdline-tools $ANDROID_HOME/cmdline-tools/latest
-          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --sdk_root=$ANDROID_HOME --licenses > /dev/null
-          $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --sdk_root=$ANDROID_HOME "platform-tools" "platforms;android-34" "build-tools;34.0.0"
-          echo "ANDROID_HOME=$ANDROID_HOME" >> $GITHUB_ENV
-          echo "ANDROID_SDK_ROOT=$ANDROID_HOME" >> $GITHUB_ENV
-          echo "$ANDROID_HOME/platform-tools:$ANDROID_HOME/cmdline-tools/latest/bin" >> $GITHUB_PATH
+          unzip -q cmdline-tools.zip -d "$ANDROID_HOME/cmdline-tools"
+          mv "$ANDROID_HOME/cmdline-tools/cmdline-tools" "$ANDROID_HOME/cmdline-tools/latest"
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+          echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
+          echo "$ANDROID_HOME/platform-tools:$ANDROID_HOME/build-tools/34.0.0" >> "$GITHUB_PATH"
 
-      - name: Create Android WebView project
+      - name: Generate version.json automatically
         run: |
           set -e
-          mkdir -p app/src/main/java/com/vishwakarma/vastuplan app/src/main/assets gradle/wrapper
-          cp index.html app/src/main/assets/index.html
+          mkdir -p app/src/main/assets
+          BUILD_ID="${GITHUB_SHA::7}-${GITHUB_RUN_NUMBER}"
+          cat <<EOF > version.json
+          {
+            "app": "Vishwakarma",
+            "version": "1.0.${GITHUB_RUN_NUMBER}",
+            "versionCode": ${GITHUB_RUN_NUMBER},
+            "buildId": "${BUILD_ID}",
+            "updatedAt": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
+            "apkUrl": "https://github.com/${GITHUB_REPOSITORY}/releases/latest/download/vishwakarma-debug.apk"
+          }
+          EOF
+          cp version.json app/src/main/assets/version.json
+          if [ -f "index.html" ]; then
+            cp "index.html" "app/src/main/assets/index.html"
+          fi
+
+      - name: Scaffold Android WebView project
+        run: |
+          set -e
+          mkdir -p app/src/main/java/com/vishwakarma/vastuplan
+          mkdir -p app/src/main/res/values
+
+          cat <<EOF > app/build.gradle
+          plugins {
+              id 'com.android.application'
+          }
+
+          android {
+              namespace 'com.vishwakarma.vastuplan'
+              compileSdk 34
+
+              defaultConfig {
+                  applicationId "com.vishwakarma.vastuplan"
+                  minSdk 23
+                  targetSdk 34
+                  versionCode ${GITHUB_RUN_NUMBER}
+                  versionName "1.0.${GITHUB_RUN_NUMBER}"
+              }
+
+              buildTypes {
+                  release {
+                      minifyEnabled false
+                  }
+                  debug {
+                      minifyEnabled false
+                  }
+              }
+
+              compileOptions {
+                  sourceCompatibility JavaVersion.VERSION_17
+                  targetCompatibility JavaVersion.VERSION_17
+              }
+          }
+          EOF
 
           cat <<'EOF' > settings.gradle
-          pluginManagement {
-            repositories {
-              google()
-              mavenCentral()
-              gradlePluginPortal()
-            }
-          }
-          dependencyResolutionManagement {
-            repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
-            repositories {
-              google()
-              mavenCentral()
-            }
-          }
           rootProject.name = "Vishwakarma"
           include ':app'
           EOF
 
-          cat <<'EOF' > build.gradle
-          plugins {
-            id 'com.android.application' version '8.5.2' apply false
-          }
-          EOF
-
           cat <<'EOF' > gradle.properties
-          org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8
+          org.gradle.jvmargs=-Xmx2048m
           android.useAndroidX=true
-          android.nonTransitiveRClass=true
           EOF
 
-          cat <<'EOF' > local.properties
-          sdk.dir=$HOME/android-sdk
-          EOF
-          envsubst < local.properties > local.properties.tmp && mv local.properties.tmp local.properties
-
-          cat <<'EOF' > gradle/wrapper/gradle-wrapper.properties
-          distributionBase=GRADLE_USER_HOME
-          distributionPath=wrapper/dists
-          distributionUrl=https\://services.gradle.org/distributions/gradle-8.7-bin.zip
-          zipStoreBase=GRADLE_USER_HOME
-          zipStorePath=wrapper/dists
-          EOF
-
-          curl -fsSL https://raw.githubusercontent.com/gradle/gradle/v8.7.0/gradle/wrapper/gradle-wrapper.jar -o gradle/wrapper/gradle-wrapper.jar
-          curl -fsSL https://raw.githubusercontent.com/gradle/gradle/v8.7.0/gradlew -o gradlew
-          chmod +x gradlew
-
-          cat <<'EOF' > app/build.gradle
-          plugins {
-            id 'com.android.application'
-          }
-          android {
-            namespace 'com.vishwakarma.vastuplan'
-            compileSdk 34
-            defaultConfig {
-              applicationId "com.vishwakarma.vastuplan"
-              minSdk 23
-              targetSdk 34
-              versionCode 1
-              versionName "1.0"
-            }
-            buildTypes {
-              release {
-                minifyEnabled false
-              }
-              debug {
-                minifyEnabled false
-              }
-            }
-            compileOptions {
-              sourceCompatibility JavaVersion.VERSION_17
-              targetCompatibility JavaVersion.VERSION_17
-            }
-          }
+          cat <<'EOF' > app/src/main/res/values/strings.xml
+          <resources>
+              <string name="app_name">Vishwakarma</string>
+          </resources>
           EOF
 
           cat <<'EOF' > app/src/main/AndroidManifest.xml
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-            <uses-permission android:name="android.permission.INTERNET" />
-            <application
-              android:label="Vishwakarma"
-              android:usesCleartextTraffic="true"
-              android:theme="@android:style/Theme.DeviceDefault.Light.NoActionBar">
-              <activity
-                android:name=".MainActivity"
-                android:exported="true">
-                <intent-filter>
-                  <action android:name="android.intent.action.MAIN" />
-                  <category android:name="android.intent.category.LAUNCHER" />
-                </intent-filter>
-              </activity>
-            </application>
+              <uses-permission android:name="android.permission.INTERNET" />
+              <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+              <application
+                  android:label="@string/app_name"
+                  android:icon="@mipmap/ic_launcher"
+                  android:roundIcon="@mipmap/ic_launcher_round"
+                  android:usesCleartextTraffic="true"
+                  android:theme="@android:style/Theme.DeviceDefault.Light.NoActionBar">
+                  <activity
+                      android:name=".MainActivity"
+                      android:exported="true"
+                      android:configChanges="orientation|screenSize|keyboardHidden">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN" />
+                          <category android:name="android.intent.category.LAUNCHER" />
+                      </intent-filter>
+                  </activity>
+              </application>
           </manifest>
           EOF
 
@@ -147,32 +144,113 @@ jobs:
 
           import android.app.Activity;
           import android.os.Bundle;
+          import android.webkit.WebResourceError;
+          import android.webkit.WebResourceRequest;
           import android.webkit.WebSettings;
           import android.webkit.WebView;
           import android.webkit.WebViewClient;
 
           public class MainActivity extends Activity {
-            @Override
-            protected void onCreate(Bundle savedInstanceState) {
-              super.onCreate(savedInstanceState);
-              WebView webView = new WebView(this);
-              WebSettings settings = webView.getSettings();
-              settings.setJavaScriptEnabled(true);
-              settings.setDomStorageEnabled(true);
-              settings.setAllowFileAccess(true);
-              webView.setWebViewClient(new WebViewClient());
-              webView.loadUrl("file:///android_asset/index.html");
-              setContentView(webView);
-            }
+              private WebView webView;
+              private boolean loadedOfflineFallback = false;
+              private static final String LIVE_URL = "https://easywaystechno-471.github.io/Vishwakarma/";
+
+              @Override
+              protected void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+                  webView = new WebView(this);
+                  setContentView(webView);
+
+                  WebSettings s = webView.getSettings();
+                  s.setJavaScriptEnabled(true);
+                  s.setDomStorageEnabled(true);
+                  s.setDatabaseEnabled(true);
+                  s.setAllowFileAccess(true);
+                  s.setCacheMode(WebSettings.LOAD_NO_CACHE);
+
+                  webView.setWebViewClient(new WebViewClient() {
+                      @Override
+                      public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
+                          if (request.isForMainFrame() && !loadedOfflineFallback) {
+                              loadedOfflineFallback = true;
+                              view.loadUrl("file:///android_asset/index.html");
+                          }
+                      }
+                  });
+
+                  webView.clearCache(true);
+                  webView.loadUrl(LIVE_URL + "?v=" + System.currentTimeMillis());
+              }
+
+              @Override
+              public void onBackPressed() {
+                  if (webView != null && webView.canGoBack()) {
+                      webView.goBack();
+                  } else {
+                      super.onBackPressed();
+                  }
+              }
           }
           EOF
 
-      - name: Build Debug APK
-        run: ./gradlew assembleDebug --no-daemon
+      - name: Apply Vishwakarma launcher icon
+        run: |
+          set -e
+          ICON_SRC="assets/vishwakarma-icon.png"
+          if [ ! -f "$ICON_SRC" ]; then
+            echo "ERROR: $ICON_SRC not found."
+            exit 1
+          fi
+
+          rm -rf app/src/main/res/mipmap-anydpi-v26
+
+          declare -A SIZES=(
+            ["mipmap-mdpi"]=48
+            ["mipmap-hdpi"]=72
+            ["mipmap-xhdpi"]=96
+            ["mipmap-xxhdpi"]=144
+            ["mipmap-xxxhdpi"]=192
+          )
+
+          HAS_CONVERT=0
+          if command -v convert >/dev/null 2>&1; then
+            HAS_CONVERT=1
+          fi
+
+          for folder in "${!SIZES[@]}"; do
+            px="${SIZES[$folder]}"
+            out_dir="app/src/main/res/$folder"
+            mkdir -p "$out_dir"
+            if [ "$HAS_CONVERT" -eq 1 ]; then
+              convert "$ICON_SRC" -resize "${px}x${px}!" "$out_dir/ic_launcher.png"
+              convert "$ICON_SRC" -resize "${px}x${px}!" "$out_dir/ic_launcher_round.png"
+            else
+              cp "$ICON_SRC" "$out_dir/ic_launcher.png"
+              cp "$ICON_SRC" "$out_dir/ic_launcher_round.png"
+            fi
+          done
+
+      - name: Set up Gradle Wrapper & Build Debug APK
+        run: |
+          set -e
+          gradle wrapper --gradle-version 8.7 --distribution-type all --no-daemon
+          ./gradlew assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk vishwakarma-debug.apk
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: vishwakarma-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
+          path: vishwakarma-debug.apk
+
+      - name: Publish latest APK to GitHub Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: Vishwakarma Latest Build
+          draft: false
+          prerelease: false
+          files: |
+            vishwakarma-debug.apk
+            version.json
+          make_latest: true
